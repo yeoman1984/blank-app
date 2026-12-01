@@ -231,9 +231,61 @@
   .hist-sub { color: var(--muted); white-space: nowrap; }
   .retry-one { font-size: 11px; padding: 4px 9px; margin: 8px 0 0; border: 1px solid var(--border); border-radius: 6px; background: var(--card); color: var(--primary); cursor: pointer; }
   .retry-one:active { background: var(--primary-soft); }
+  /* 练习进度增强：星级说明、顶部细进度条、模式选择 */
+  .star-note { font-size: 11px; color: var(--muted); margin-top: -8px; margin-bottom: 6px; }
+  .progress-top { height: 3px; margin: 0 0 10px; border-radius: 2px; }
+  .progress-top .progress-fill { border-radius: 2px; }
+  .mode-note { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  .mode-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .mode-btn {
+    font-family: inherit; font-size: 14px; text-align: left; padding: 12px 14px;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--bg);
+    color: var(--text); cursor: pointer;
+  }
+  .mode-btn-main { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .mode-btn:active { opacity: .85; }
+  /* 内联 Lucide 图标（symbol 定义在 body 开头），零网络请求 */
+  .ico {
+    display: inline-block; width: 1em; height: 1em;
+    vertical-align: -0.14em; margin-right: 5px; flex: none;
+    fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .btn .ico { width: 1.05em; height: 1.05em; }
+  .btn-nav .ico, .btn-back .ico { width: 0.95em; height: 0.95em; margin-right: 3px; }
+  .btn-finish .ico { width: 0.9em; height: 0.9em; }
+  .retry-one .ico { width: 0.9em; height: 0.9em; margin-right: 3px; }
 </style>
 </head>
 <body>
+<!--
+  Icons from Lucide (https://github.com/lucide-icons/lucide)
+  License: ISC — Copyright (c) Lucide contributors
+  Permission to use, copy, modify, and/or distribute this software for any
+  purpose with or without fee is hereby granted, provided that the above
+  copyright notice and this permission notice appear in all copies.
+  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 21v-6"/><path d="M12 21V9"/><path d="M19 21V3"/></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></symbol>
+  <symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></symbol>
+</svg>
 <div id="bootSplash" style="position:fixed;inset:0;z-index:99999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-family:inherit;">
   <div style="width:44px;height:44px;border-radius:12px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px">★</div>
   <div style="font-size:15px;color:var(--text);font-weight:600">数学闯关</div>
@@ -260,46 +312,48 @@
 
   <div id="pageHome">
     <div class="card">
-      <div class="card-title">小升初数学 · 分类题库</div>
+      <div class="card-title"><svg class="ico"><use href="#i-book-open"/></svg>小升初数学 · 分类题库</div>
       <div class="card-sub">按知识点分类练习 · 自己算，再看完整解析</div>
       <div id="versionLine" style="font-size:11px;color:var(--muted);margin-top:-6px;margin-bottom:8px"></div>
+      <div class="star-note">星级说明：星星 = 本分类单轮最好成绩，不是累计总分。</div>
     </div>
     <div id="levelList"></div>
-    <button class="btn hidden" id="resumeBtn" style="margin-top:4px">继续上次练习</button>
-    <button class="btn" id="wrongEntry" style="margin-top:12px">错题本 <span id="wrongCount"></span></button>
-    <button class="btn" id="statsEntry" style="margin-top:8px">练习统计</button>
+    <button class="btn hidden" id="resumeBtn" style="margin-top:4px"><svg class="ico"><use href="#i-rotate-ccw"/></svg>继续上次练习</button>
+    <button class="btn" id="wrongEntry" style="margin-top:12px"><svg class="ico"><use href="#i-book-open"/></svg>错题本 <span id="wrongCount"></span></button>
+    <button class="btn" id="statsEntry" style="margin-top:8px"><svg class="ico"><use href="#i-chart"/></svg>练习统计</button>
     <div class="footer">进度保存在本机 · 可导出备份</div>
     <div style="font-size:11px;color:var(--muted);line-height:1.6;text-align:center;margin:2px 4px 0;padding:8px 10px;background:var(--primary-soft);border-radius:8px">
       说明：约 290 道题的答案是 AI 自主推算的（讲义 / 无答案卷的题目），解析处会标注「AI 自主解答」；其余题目答案来自原答案卷核对。如发现答案有误，欢迎反馈纠正。
     </div>
-    <button class="btn" id="exportBtn" style="margin-top:12px">导出练习进度</button>
+    <button class="btn" id="exportBtn" style="margin-top:12px"><svg class="ico"><use href="#i-download"/></svg>导出练习进度</button>
     <input type="file" id="importFile" accept="application/json,.json" style="display:none">
-    <button class="btn" id="importBtn" style="margin-top:8px">导入练习进度</button>
+    <button class="btn" id="importBtn" style="margin-top:8px"><svg class="ico"><use href="#i-upload"/></svg>导入练习进度</button>
     <div id="dataMsg" style="font-size:12px;color:var(--primary);text-align:center;margin-top:8px"></div>
   </div>
 
   <div id="pageQuiz" class="hidden">
     <div class="quiz-head">
-      <button class="btn-back" id="quizBack" type="button">← 返回</button>
+      <button class="btn-back" id="quizBack" type="button"><svg class="ico"><use href="#i-arrow-left"/></svg>返回</button>
       <span id="quizLevel">关卡</span>
       <span id="quizProgress">1 / 10</span>
     </div>
+    <div class="progress progress-top"><div class="progress-fill" id="topProgressFill"></div></div>
     <div class="quiz-nav">
-      <button class="btn-nav" id="prevBtn" type="button">← 上一题</button>
+      <button class="btn-nav" id="prevBtn" type="button"><svg class="ico"><use href="#i-arrow-left"/></svg>上一题</button>
       <select class="quiz-jump" id="quizJump" aria-label="选择要跳转的题号"></select>
-      <button class="btn-nav" id="nextNavBtn" type="button">下一题 →</button>
+      <button class="btn-nav" id="nextNavBtn" type="button">下一题<svg class="ico"><use href="#i-arrow-right"/></svg></button>
     </div>
-    <button class="btn-finish" id="finishBtn" type="button">✓ 完成练习（随时可交卷）</button>
+    <button class="btn-finish" id="finishBtn" type="button"><svg class="ico"><use href="#i-check"/></svg>完成练习（随时可交卷）</button>
     <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
     <div class="card">
       <div class="tag" id="quizTag">知识点</div>
       <div class="question" id="question"></div>
       <input class="answer-input" id="answerInput" type="text" placeholder="在这里填答案" autocomplete="off">
       <div class="answer-hint">只填结果即可，带不带单位、写不写“答”都算对</div>
-      <button class="btn btn-main" id="submitBtn" style="margin-top:14px">确认答案</button>
+      <button class="btn btn-main" id="submitBtn" style="margin-top:14px"><svg class="ico"><use href="#i-check"/></svg>确认答案</button>
       <div id="feedback"></div>
       <div id="solution"></div>
-      <button class="btn btn-main hidden" id="nextBtn" style="margin-top:16px">下一题</button>
+      <button class="btn btn-main hidden" id="nextBtn" style="margin-top:16px">下一题<svg class="ico"><use href="#i-arrow-right"/></svg></button>
     </div>
   </div>
 
@@ -313,9 +367,10 @@
         <div><div class="stat-num" id="resultTotal">10</div><div class="stat-label">总题数</div></div>
       </div>
       <div id="resultTip" style="font-size:14px;text-align:center;color:var(--muted);margin-bottom:20px"></div>
-      <button class="btn btn-main" id="retryBtn">再练一次</button>
-      <button class="btn hidden" id="retryWrongBtn" style="margin-top:10px">只练本轮错题</button>
-      <button class="btn" id="backHome" style="margin-top:10px">返回关卡</button>
+      <button class="btn btn-main" id="retryBtn"><svg class="ico"><use href="#i-rotate-ccw"/></svg>再练一次</button>
+      <button class="btn hidden" id="retryWrongBtn" style="margin-top:10px"><svg class="ico"><use href="#i-book-open"/></svg>只练本轮错题</button>
+      <button class="btn hidden" id="reviewWrongBtn" style="margin-top:8px"><svg class="ico"><use href="#i-book-open"/></svg>回看本轮错题</button>
+      <button class="btn" id="backHome" style="margin-top:10px"><svg class="ico"><use href="#i-house"/></svg>返回关卡</button>
     </div>
   </div>
 
@@ -324,21 +379,21 @@
       <div class="card-title">错题本</div>
       <div class="card-sub">答错的题会自动收进来，连对两次才移出</div>
       <div id="wrongList"></div>
-      <button class="btn btn-main hidden" id="wrongPractice" style="margin-top:16px">重练错题</button>
-      <button class="btn" id="wrongBack" style="margin-top:10px">返回关卡</button>
+      <button class="btn btn-main hidden" id="wrongPractice" style="margin-top:16px"><svg class="ico"><use href="#i-book-open"/></svg>重练错题</button>
+      <button class="btn" id="wrongBack" style="margin-top:10px"><svg class="ico"><use href="#i-house"/></svg>返回关卡</button>
     </div>
   </div>
 
   <div id="pageStats" class="hidden">
     <div class="card">
       <div class="card-title">练习统计</div>
-      <div class="card-sub">只在当前手机上统计 · 换设备请先导入备份</div>
+      <div class="card-sub">只在当前手机上统计 · 不上传、不排名 · 换设备请先导入备份</div>
       <div class="stats-grid" id="statsGrid"></div>
       <div class="stats-sec">分类掌握</div>
       <div id="statsCats"></div>
       <div class="stats-sec">最近练习</div>
       <div id="statsHistory"></div>
-      <button class="btn" id="statsBack" style="margin-top:16px">返回关卡</button>
+      <button class="btn" id="statsBack" style="margin-top:16px"><svg class="ico"><use href="#i-house"/></svg>返回关卡</button>
     </div>
   </div>
 </div>
@@ -351,6 +406,18 @@
     <div class="modal-actions">
       <button class="btn" id="finishCancel" type="button">返回答题</button>
       <button class="btn btn-main" id="finishConfirm" type="button">确认完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- 进入分类前的练习方式选择 -->
+<div id="modeOverlay" class="modal-overlay hidden">
+  <div class="modal-card">
+    <div class="modal-title" id="modeTitle">选择练习方式</div>
+    <div class="mode-note" id="modeNote">这一关你想怎么练？</div>
+    <div class="mode-list" id="modeList"></div>
+    <div class="modal-actions">
+      <button class="btn" id="modeCancel" type="button">再想想</button>
     </div>
   </div>
 </div>
@@ -1747,8 +1814,8 @@ var RANKS = [
 var STORE_KEY = 'math_qa_v1';
 var SESSION_KEY = 'math_qa_session_v1';
 // 版本信息：每次发新版时同步改这里即可，首页会自动显示。
-var APP_VERSION = 'v1.0.1';
-var APP_UPDATED = '2026-11-30';
+var APP_VERSION = 'v1.0.5';
+var APP_UPDATED = '2026-12-01';
 var versionLineEl = document.getElementById('versionLine');
 if (versionLineEl) versionLineEl.textContent = '版本 ' + APP_VERSION + ' · 更新于 ' + APP_UPDATED;
 // 题目稳定标识：基于题干指纹，不随题目在数组里的位置变化。
@@ -1863,7 +1930,9 @@ function applyRank() {
   card.style.setProperty('--rank-color', r.color);
   card.style.setProperty('--rank-bg', r.bg);
   document.getElementById('rank').textContent = r.name;
-  document.getElementById('rankIcon').textContent = (r.name === '源能战魂' || r.name === '神话') ? '✦' : '★';
+  document.getElementById('rankIcon').innerHTML = (r.name === '源能战魂' || r.name === '神话')
+    ? '<svg class="ico" style="width:1.3em;height:1.3em;margin:0"><use href="#i-star"/></svg>'
+    : '<svg class="ico" style="width:1.3em;height:1.3em;margin:0"><use href="#i-trophy"/></svg>';
   var next = null;
   RANKS.forEach(function (x) { if (x.min > r.min && !next) next = x; });
   var hint = document.getElementById('rankNext');
@@ -1880,6 +1949,8 @@ function applyRank() {
 }
 function showPage(id) {
   document.getElementById('finishOverlay').classList.add('hidden');
+  var modeOverlay = document.getElementById('modeOverlay');
+  if (modeOverlay) modeOverlay.classList.add('hidden');
   ['pageHome','pageQuiz','pageResult','pageWrong','pageStats'].forEach(function (p) {
     document.getElementById(p).classList.toggle('hidden', p !== id);
   });
@@ -1887,6 +1958,8 @@ function showPage(id) {
 }
 function renderHome() {
   applyRank();
+  var sess = loadSession();
+  var sessOk = validSession(sess);
   var html = '';
   LEVELS.forEach(function (lv) {
     var star = state.stars[lv.id] || 0;
@@ -1897,6 +1970,11 @@ function renderHome() {
       var q = QUESTIONS.filter(function (x) { return x.id === id; })[0];
       if (q && state.wrong[qKey(q)]) wrongN++;
     });
+    // 这个分类是否有「未交卷」的练习，直接在卡片上提示，避免孩子找不到继续入口
+    var sessLabel = '';
+    if (sessOk && !sess.isWrongMode && (sess.categoryId || 0) === lv.id) {
+      sessLabel = ' · 未交卷：第 ' + (sess.idx + 1) + '/' + sess.ids.length + ' 题';
+    }
     // 固定 5 颗星按比例填充，避免题目多时星星挤爆卡片、把分类名挤成竖排
     var filled = totalN ? Math.round(star / totalN * 5) : 0;
     if (star > 0 && filled === 0) filled = 1;
@@ -1904,19 +1982,41 @@ function renderHome() {
     html += '<button class="level-item" data-level="' + lv.id + '">' +
       '<div class="level-icon">' + lv.id + '</div>' +
       '<div class="level-info"><div class="level-name">' + lv.name + '</div>' +
-      '<div class="level-meta">' + lv.desc + (wrongN ? ' · ' + wrongN + ' 题待重练' : '') + '</div></div>' +
+      '<div class="level-meta">' + lv.desc + sessLabel + (wrongN ? ' · ' + wrongN + ' 题待重练' : '') + '</div></div>' +
       '<div class="stars"><span class="star-icons">' + starIcons + '</span>' +
       '<span class="star-num">' + star + '/' + totalN + '</span></div></button>';
   });
   document.getElementById('levelList').innerHTML = html;
   var wn = Object.keys(state.wrong).filter(function (k) { return state.wrong[k] > 0; }).length;
   document.getElementById('wrongCount').textContent = wn ? '（' + wn + '）' : '';
-  document.getElementById('resumeBtn').classList.toggle('hidden', !validSession(loadSession()));
+  var resumeBtn = document.getElementById('resumeBtn');
+  if (sessOk) {
+    var rn = '练习';
+    LEVELS.forEach(function (l) { if (l.id === sess.categoryId) rn = l.name; });
+    resumeBtn.innerHTML = '<svg class="ico"><use href="#i-rotate-ccw"/></svg>继续练习：' + rn +
+      ' · 第 ' + (sess.idx + 1) + ' / ' + sess.ids.length + ' 题';
+  }
+  resumeBtn.classList.toggle('hidden', !sessOk);
   showPage('pageHome');
 }
 
 var current = { ids:[], idx:0, correct:0, answered:false, isWrongMode:false, answers:{} };
 var lastRoundWrongIds = []; // 最近一轮做错的题，供结果页「只练本轮错题」使用
+var lastRoundCategoryId = 0; // 最近一轮所属分类，供「只练上次错题」判断
+var shownWrongIds = []; // 当前错题本/回看页展示的题，供「重练错题」按钮使用
+// 从最近一轮历史恢复「上次错题」：存 uid 不存数组下标，重排 / 加题后仍找得到题
+function restoreLastWrong() {
+  lastRoundWrongIds = [];
+  lastRoundCategoryId = 0;
+  var h = (state.history || [])[state.history.length - 1];
+  if (!h || !Array.isArray(h.wrongUids) || !h.wrongUids.length) return;
+  var byUid = {};
+  QUESTIONS.forEach(function (q) { byUid[qKey(q)] = q.id; });
+  lastRoundWrongIds = h.wrongUids.map(function (u) { return byUid[canonUid(u)]; })
+    .filter(function (id) { return id !== undefined; });
+  lastRoundCategoryId = h.categoryId || 0;
+}
+restoreLastWrong();
 
 // ---------- 练习统计 ----------
 function dayKey(ts) {
@@ -1966,10 +2066,20 @@ function renderStats() {
       var q = QUESTIONS.filter(function (x) { return x.id === id; })[0];
       if (q && state.wrong[qKey(q)] > 0) wrongN++;
     });
+    // 每个分类的最近一次成绩：只显示答对数 / 总题数，不显示百分比、不排名
+    var recent = null;
+    var hist = state.history || [];
+    for (var hi = hist.length - 1; hi >= 0; hi--) {
+      var h0 = hist[hi];
+      if (!h0 || typeof h0 !== 'object') continue;
+      var same = h0.categoryId ? (h0.categoryId === lv.id) : (h0.categoryName === lv.name);
+      if (same) { recent = h0; break; }
+    }
+    var recentTxt = recent ? (' · 最近 ' + (Number(recent.correct) || 0) + '/' + (Number(recent.total) || 0)) : '';
     var pct = ids.length ? Math.min(100, Math.round(star / ids.length * 100)) : 0;
     var bar = wrongN ? 'var(--danger)' : 'var(--success)';
     catHtml += '<div class="cat-row"><div class="cat-line"><span class="cat-name">' + lv.name + '</span>' +
-      '<span class="cat-sub">' + star + '/' + ids.length + ' 星 · 待重练 ' + wrongN + '</span></div>' +
+      '<span class="cat-sub">' + star + '/' + ids.length + ' 星 · 待重练 ' + wrongN + recentTxt + '</span></div>' +
       '<div class="cat-bar"><i style="width:' + pct + '%;background:' + bar + '"></i></div></div>';
   });
   document.getElementById('statsCats').innerHTML = catHtml;
@@ -1981,8 +2091,10 @@ function renderStats() {
     var tot = Number(h.total) || 0;
     var cor = Number(h.correct) || 0;
     var st = h.ts ? fmtTime(h.ts) : '';
+    var wr = Number(h.wrong);
+    var wrongTxt = isNaN(wr) ? '' : ' · 错 ' + wr;
     histHtml += '<div class="hist-row"><span class="hist-main">' + st + ' · ' + cn + '</span>' +
-      '<span class="hist-sub">答对 ' + cor + '/' + tot + '　★' + cor + '</span></div>';
+      '<span class="hist-sub">答对 ' + cor + '/' + tot + wrongTxt + '　★' + cor + '</span></div>';
   });
   document.getElementById('statsHistory').innerHTML = histHtml || '<div class="empty">还没有练习记录</div>';
   showPage('pageStats');
@@ -2010,7 +2122,9 @@ function updateNav() {
   if (!current || !current.ids) return;
   var n = current.ids.length;
   document.getElementById('prevBtn').disabled = current.idx <= 0;
-  document.getElementById('nextNavBtn').textContent = current.idx >= n - 1 ? '完成练习 ✓' : '下一题 →';
+  document.getElementById('nextNavBtn').innerHTML = current.idx >= n - 1
+    ? '<svg class="ico"><use href="#i-check"/></svg>完成练习'
+    : '下一题<svg class="ico"><use href="#i-arrow-right"/></svg>';
   var sel = document.getElementById('quizJump');
   var html = '';
   for (var i = 0; i < n; i++) {
@@ -2052,8 +2166,16 @@ function requestFinish() {
   captureCurrent();
   var undone = undoneNumbers();
   if (!undone.length) { closeFinishModal(); finishQuiz(); return; }
+  // 提交前先看数量摘要：已答 / 答对 / 答错 / 未答，只给数字，不给百分比
+  var doneN = current.ids.length - undone.length;
+  var okN = 0;
+  Object.keys(current.answers).forEach(function (k) {
+    var a = current.answers[k];
+    if (a && a.answered && a.ok === true) okN++;
+  });
   document.getElementById('finishUndone').textContent =
-    '还有 ' + undone.length + ' 题没有确认答案：\n第 ' + undone.join('、') + ' 题。\n\n确定要现在完成练习吗？';
+    '本轮共 ' + current.ids.length + ' 题：已答 ' + doneN + ' 题（答对 ' + okN + '、答错 ' + (doneN - okN) + '），未答 ' + undone.length + ' 题。\n' +
+    '未答题号：第 ' + undone.join('、') + ' 题。\n\n确定要现在完成练习吗？';
   document.getElementById('finishOverlay').classList.remove('hidden');
 }
 function startQuiz(ids, isWrongMode, categoryId) {
@@ -2063,6 +2185,76 @@ function startQuiz(ids, isWrongMode, categoryId) {
   document.getElementById('quizLevel').textContent = isWrongMode ? '错题重练' : catName;
   renderQuestion();
   showPage('pageQuiz');
+}
+// ---------- 进入分类前的练习方式选择 ----------
+// 本机做过的题按 uid 记录，用来筛「只练未做题」；旧历史没有 uids 时自动跳过这一项
+var pendingModeLevel = 0;
+function doneUids() {
+  var set = {};
+  (state.history || []).forEach(function (h) {
+    if (!h || !Array.isArray(h.uids)) return;
+    // 兼容 v1.0.3 首批记录：当时误把整轮题目都写进 uids，按实际作答数截断
+    var list = h.uids;
+    if (h.done !== undefined && list.length > (Number(h.done) || 0)) {
+      list = list.slice(0, Math.max(0, Number(h.done) || 0));
+    }
+    list.forEach(function (u) { if (u) set[canonUid(u)] = 1; });
+  });
+  return set;
+}
+function closeModeSheet() { document.getElementById('modeOverlay').classList.add('hidden'); }
+function openModeSheet(lv) {
+  var ids = CATEGORY_IDS[lv] || [];
+  if (!ids.length) return;
+  var name = '这个分类';
+  LEVELS.forEach(function (l) { if (l.id === lv) name = l.name; });
+  var sess = loadSession();
+  var sessOk = validSession(sess) && !sess.isWrongMode && (sess.categoryId || 0) === lv;
+  var byId = {};
+  QUESTIONS.forEach(function (q) { byId[q.id] = q; });
+  var wrongIds = ids.filter(function (id) { var q = byId[id]; return q && state.wrong[qKey(q)] > 0; });
+  var done = doneUids();
+  var freshIds = ids.filter(function (id) { var q = byId[id]; return q && !done[qKey(q)]; });
+  var lastWrongIds = lastRoundCategoryId === lv
+    ? (lastRoundWrongIds || []).filter(function (id) { return ids.indexOf(id) >= 0; }) : [];
+  var opts = [{ k:'start', t:'从头开始', s:'按题库顺序练这一关' }];
+  if (sessOk) opts.push({ k:'resume', t:'继续上次', s:'第 ' + (sess.idx + 1) + ' / ' + sess.ids.length + ' 题' });
+  if (lastWrongIds.length) opts.push({ k:'lastwrong', t:'只练上次错题', s:'共 ' + lastWrongIds.length + ' 题' });
+  if (wrongIds.length) opts.push({ k:'wrong', t:'只练这个分类的错题', s:'共 ' + wrongIds.length + ' 题' });
+  if (freshIds.length && freshIds.length < ids.length) {
+    opts.push({ k:'fresh', t:'只练本机未做过的题', s:'共 ' + freshIds.length + ' 题' });
+  }
+  document.getElementById('modeTitle').textContent = name;
+  document.getElementById('modeNote').textContent = '这一关你想怎么练？本机记录，不上传。';
+  var html = '';
+  opts.forEach(function (o, i) {
+    var sideColor = i === 0 ? '#fff' : 'var(--muted)';
+    html += '<button class="mode-btn' + (i === 0 ? ' mode-btn-main' : '') + '" data-mode="' + o.k + '">' +
+      o.t + '<span style="float:right;color:' + sideColor + ';font-size:12px">' + o.s + '</span></button>';
+  });
+  document.getElementById('modeList').innerHTML = html;
+  pendingModeLevel = lv;
+  document.getElementById('modeOverlay').classList.remove('hidden');
+}
+function handleMode(mode) {
+  var lv = pendingModeLevel;
+  closeModeSheet();
+  if (mode === 'resume') { restoreSession(); return; }
+  var ids = (CATEGORY_IDS[lv] || []).slice();
+  if (mode === 'lastwrong') {
+    ids = lastRoundCategoryId === lv ? (lastRoundWrongIds || []).filter(function (id) { return ids.indexOf(id) >= 0; }) : [];
+  } else if (mode === 'wrong') {
+    var byId = {};
+    QUESTIONS.forEach(function (q) { byId[q.id] = q; });
+    ids = ids.filter(function (id) { var q = byId[id]; return q && state.wrong[qKey(q)] > 0; });
+  } else if (mode === 'fresh') {
+    var done = doneUids();
+    var byId2 = {};
+    QUESTIONS.forEach(function (q) { byId2[q.id] = q; });
+    ids = ids.filter(function (id) { var q = byId2[id]; return q && !done[qKey(q)]; });
+  }
+  if (!ids.length) { renderHome(); return; }
+  startQuiz(ids, mode === 'lastwrong' || mode === 'wrong', lv);
 }
 function bindSolutionToggle() {
   var head = document.getElementById('solHead');
@@ -2094,6 +2286,9 @@ function renderQuestion(saved) {
   }
   document.getElementById('quizProgress').textContent = (current.idx + 1) + ' / ' + current.ids.length;
   document.getElementById('progressFill').style.width = Math.round(current.idx / current.ids.length * 100) + '%';
+  // 顶部细进度条直接显示当前位置，页面往下滑也能看到
+  var topFill = document.getElementById('topProgressFill');
+  if (topFill) topFill.style.width = Math.round((current.idx + 1) / current.ids.length * 100) + '%';
   var input = document.getElementById('answerInput');
   input.value = snap && snap.input ? snap.input : '';
   input.disabled = current.answered;
@@ -2174,7 +2369,7 @@ function submitAnswer() {
   var autoTag = q.auto
     ? '<div style="font-size:11px;color:var(--primary);background:var(--primary-soft);padding:5px 8px;border-radius:6px;margin-bottom:8px">AI 自主解答 · 答案由推理得出，非原答案卷</div>' : '';
   document.getElementById('solution').innerHTML =
-    '<div class="solution"><div class="solution-head" id="solHead">展开解析与思路点拨 <span>▾</span></div>' +
+    '<div class="solution"><div class="solution-head" id="solHead">展开解析与思路点拨 <svg class="ico"><use href="#i-chevron-down"/></svg></div>' +
     '<div class="solution-body hidden" id="solBody">' + autoTag + body + '</div></div>';
   bindSolutionToggle();
   captureCurrent(ok);
@@ -2205,9 +2400,22 @@ function finishQuiz() {
   var catName = '自由练习';
   if (current.isWrongMode) catName = '错题重练';
   else LEVELS.forEach(function (l) { if (l.id === current.categoryId) catName = l.name; });
+  var idMap = {};
+  QUESTIONS.forEach(function (q) { idMap[q.id] = q; });
+  // 只记真正作答过的题：整轮题目里没确认答案的不算「做过」，否则「只练未做题」会被整轮题误判
+  var roundUids = [];
+  Object.keys(current.answers).forEach(function (k) {
+    var snap = current.answers[k];
+    if (snap && snap.answered) {
+      var q = idMap[current.ids[Number(k)]];
+      if (q) roundUids.push(qKey(q));
+    }
+  });
+  var roundWrongUids = roundWrongIds.map(function (id) { var q = idMap[id]; return q ? qKey(q) : ''; }).filter(Boolean);
   state.history.push({
     ts: Date.now(), correct: current.correct, total: current.ids.length,
-    done: doneCount, categoryName: catName
+    done: doneCount, wrong: roundWrongIds.length, wrongUids: roundWrongUids,
+    categoryId: current.categoryId || 0, categoryName: catName, uids: roundUids
   });
   state.history = state.history.slice(-50);
   saveState();
@@ -2226,9 +2434,11 @@ function finishQuiz() {
   var tip = current.correct === current.ids.length ? '全对！这一关稳了。' : '错题已收进错题本，过几天再来练一次。';
   if (skipped > 0) tip += '还有 ' + skipped + ' 题没做，下次可以选题号补上。';
   document.getElementById('resultTip').textContent = tip;
-  // 本轮做错的题，供「只练本轮错题」入口使用
+  // 本轮做错的题，供「只练本轮错题」和「回看本轮错题」入口使用
   lastRoundWrongIds = roundWrongIds;
+  lastRoundCategoryId = current.categoryId || 0;
   document.getElementById('retryWrongBtn').classList.toggle('hidden', !roundWrongIds.length);
+  document.getElementById('reviewWrongBtn').classList.toggle('hidden', !roundWrongIds.length);
   showPage('pageResult');
 }
 function wrongQuestionIds() {
@@ -2236,8 +2446,10 @@ function wrongQuestionIds() {
   QUESTIONS.forEach(function (q) { if (state.wrong[qKey(q)] > 0) ids.push(q.id); });
   return ids;
 }
-function renderWrong() {
-  var ids = wrongQuestionIds();
+function renderWrong(idsArg) {
+  // 不传参 = 完整错题本；传题号数组 = 结果页「回看本轮错题」
+  var ids = Array.isArray(idsArg) ? idsArg.slice() : wrongQuestionIds();
+  shownWrongIds = ids.slice();
   var html = '';
   ids.forEach(function (id) {
     var q = QUESTIONS.filter(function (x) { return x.id === id; })[0];
@@ -2247,9 +2459,10 @@ function renderWrong() {
     html += '<div class="wrong-item"><div class="wrong-q">' + q.q + '</div>' + figHtml +
       '<div class="wrong-answer">正确：' + q.answer + '</div>' +
       '<div class="wrong-explain">' + q.solution.split('\n')[0] + '</div>' +
-      '<button class="retry-one" data-retry-id="' + q.id + '" style="margin-top:8px">重练这一题</button></div>';
+      '<button class="retry-one" data-retry-id="' + q.id + '" style="margin-top:8px"><svg class="ico"><use href="#i-rotate-ccw"/></svg>重练这一题</button></div>';
   });
-  document.getElementById('wrongList').innerHTML = html || '<div class="empty">错题本是空的，继续保持</div>';
+  document.getElementById('wrongList').innerHTML = html ||
+    '<div class="empty">' + (Array.isArray(idsArg) ? '这一轮没有错题' : '错题本是空的，继续保持') + '</div>';
   document.getElementById('wrongPractice').classList.toggle('hidden', ids.length === 0);
   showPage('pageWrong');
 }
@@ -2292,11 +2505,16 @@ document.getElementById('levelList').addEventListener('click', function (e) {
   var item = e.target.closest('.level-item');
   if (!item) return;
   var lv = Number(item.getAttribute('data-level'));
-  var ids = CATEGORY_IDS[lv] || [];
-  if (ids.length) startQuiz(ids, false, lv);
+  openModeSheet(lv);
 });
 document.getElementById('quizBack').addEventListener('click', renderHome);
 document.getElementById('resumeBtn').addEventListener('click', function () { restoreSession(); });
+document.getElementById('modeList').addEventListener('click', function (e) {
+  var btn = e.target.closest ? e.target.closest('.mode-btn') : null;
+  if (!btn) return;
+  handleMode(btn.getAttribute('data-mode'));
+});
+document.getElementById('modeCancel').addEventListener('click', closeModeSheet);
 document.getElementById('submitBtn').addEventListener('click', submitAnswer);
 document.getElementById('answerInput').addEventListener('input', saveSession);
 document.getElementById('answerInput').addEventListener('keydown', function (e) {
@@ -2327,11 +2545,12 @@ document.getElementById('retryBtn').addEventListener('click', function () { star
 document.getElementById('retryWrongBtn').addEventListener('click', function () {
   if (lastRoundWrongIds.length) startQuiz(lastRoundWrongIds, true, current.categoryId);
 });
+document.getElementById('reviewWrongBtn').addEventListener('click', function () { renderWrong(lastRoundWrongIds); });
 document.getElementById('backHome').addEventListener('click', renderHome);
 document.getElementById('wrongEntry').addEventListener('click', renderWrong);
 document.getElementById('wrongBack').addEventListener('click', renderHome);
 document.getElementById('wrongPractice').addEventListener('click', function () {
-  var ids = wrongQuestionIds();
+  var ids = shownWrongIds.length ? shownWrongIds : wrongQuestionIds();
   if (ids.length) startQuiz(ids, true);
 });
 document.getElementById('statsEntry').addEventListener('click', renderStats);
@@ -2362,6 +2581,7 @@ document.getElementById('importFile').addEventListener('change', function (e) {
       if (!d || !d.stars || !d.wrong) throw new Error('bad');
       if (!window.confirm('导入会覆盖当前进度，确定吗？')) return;
       state = normalizeProgress(d);
+      restoreLastWrong();
       clearSession(); saveState(); renderHome();
       document.getElementById('dataMsg').textContent = '导入成功';
     } catch (err) { document.getElementById('dataMsg').textContent = '文件格式不对'; }
