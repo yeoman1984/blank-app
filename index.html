@@ -2110,7 +2110,7 @@ var RANKS = [
 var STORE_KEY = 'math_qa_v1';
 var SESSION_KEY = 'math_qa_session_v1';
 // 版本信息：每次发新版时同步改这里即可，首页会自动显示。
-var APP_VERSION = 'v1.0.13';
+var APP_VERSION = 'v1.0.14';
 var APP_UPDATED = '2026-12-03';
 // 题目按 id 建一次索引：首页、统计、错题本都直接查表，不再反复全表扫描。
 var Q_BY_ID = {};
@@ -2803,6 +2803,36 @@ function evalExprAnswer(input, puzzle) {
   for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
   return true;
 }
+// 数值写法归一：6.410=6.41、1/2=0.5、1又1/2=1.5；百分号沿用原规则不换算。
+function nearNum(a, b) {
+  return Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
+}
+function numTokens(s) {
+  s = String(s == null ? '' : s);
+  s = s.replace(/[\uFF10-\uFF19]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+  s = s.replace(/．/g, '.');
+  s = s.replace(/[（(]\s*\d+\s*[）)]/g, '');   // (1)(2) 只是小问编号，不是答案数字
+  s = s.replace(/[①②③④⑤⑥⑦⑧⑨⑩]/g, '');
+  var cn = { '零':'0','一':'1','二':'2','两':'2','三':'3','四':'4','五':'5','六':'6','七':'7','八':'8','九':'9','十':'10','百':'100' };
+  s = s.replace(/[零一二两三四五六七八九十百]/g, function (c) { return cn[c] !== undefined ? cn[c] : c; });
+  s = s.replace(/(\d+)\s*又\s*(\d+)\s*\/\s*(\d+)/g, function (m, a, b, c) {
+    var d = Number(c);
+    return d ? String(Number(a) + Number(b) / d) : m;
+  });
+  s = s.replace(/(\d+)\s*\/\s*(\d+)/g, function (m, a, b) {
+    var d = Number(b);
+    return d ? String(Number(a) / d) : m;
+  });
+  var out = (s.match(/\d+\.?\d*/g) || []).map(Number);
+  return out;
+}
+function sameNumAnswer(nums, kn) {
+  if (!nums.length || !kn.length) return false;
+  var n = Math.min(nums.length, kn.length);
+  for (var i = 0; i < n; i++) if (!nearNum(nums[i], kn[i])) return false;
+  // 答案记录完整、孩子只写前几项且能对上，仍按旧规则放行；但多空题后面写错会被抓住。
+  return true;
+}
 function checkAnswer(input, q) {
   var a = normalize(input), keys = q.accepts || [q.answer];
   // 老数据兼容：accepts 曾被误写成字符串，按字符遍历会把 125.6 拆成 1/2/5/./6。
@@ -2813,10 +2843,9 @@ function checkAnswer(input, q) {
   // 组成算式类题目不能用「首个数字相同」兜底：7+3+8+5 的首数也是 7，但不能算对。
   var puzzle = exprPuzzle(q);
   if (puzzle) return evalExprAnswer(input, puzzle);
-  var nums = a.match(/\d+\.?\d*/g);
+  var nums = numTokens(input);
   for (var j = 0; j < keys.length; j++) {
-    var kn = normalize(keys[j]).match(/\d+\.?\d*/g);
-    if (nums && kn && nums.length && kn.length && nums[0] === kn[0]) return true;
+    if (sameNumAnswer(nums, numTokens(keys[j]))) return true;
   }
   return false;
 }
@@ -3113,7 +3142,7 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
 (function () {
   'use strict';
 
-  var E_VERSION = 'v1.0.13';
+  var E_VERSION = 'v1.0.14';
   var E_UPDATED = '2026-12-03';
   var E_STORE = 'eng_qa_v1';
   var E_SESS = 'eng_qa_session_v1';
@@ -3213,10 +3242,24 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
     return s;
   }
   function squeeze(s) { return norm(s).replace(/[\s'\-]/g, ''); }
-  function isRight(input, word) {
+  // 同一中文释义 / 同词性下确实有多个正确写法的词条。
+  // breath 未标词性，可接受动词 breathe；breathe 已标 v.，不反向接受名词 breath。
+  var ENG_ALTS = {
+    'excellent': ['great'], 'great': ['excellent'],
+    'breath': ['breathe'],
+    'asif': ['as though'], 'asthough': ['as if'],
+    'nevertheless': ['however'], 'however': ['nevertheless'],
+    'realize': ['realise']
+  };
+  function isRight(input, word, k) {
     var a = norm(input), b = norm(word);
     if (!a) return false;
-    return a === b || squeeze(input) === squeeze(word);
+    if (a === b || squeeze(input) === squeeze(word)) return true;
+    var alts = ENG_ALTS[k] || [];
+    for (var i = 0; i < alts.length; i++) {
+      if (a === norm(alts[i]) || squeeze(input) === squeeze(alts[i])) return true;
+    }
+    return false;
   }
   // 首字母提示：a _ _ _ _（短语按词分开显示）
   function hintOf(word) {
@@ -3428,7 +3471,7 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
     if (!val) { if (input && input.focus) input.focus(); return; }
     var w = WORD_BY_K[cur.keys[cur.idx]];
     if (!w) return;
-    var ok = isRight(val, w.word);
+    var ok = isRight(val, w.word, w.k);
     var first = !est.mastered[w.k];   // 这次是不是首次默对，决定今日 5 词是否加星
 
     // 「做过」= 提交过答案，答对答错都算；错词连对两次才移出
@@ -4326,7 +4369,7 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
       mcFinishRound: mcFinishRound, mcRenderWrong: mcRenderWrong,
       mcOpenMode: mcOpenMode, mcHandleMode: mcHandleMode, mcResumeSess: mcResumeSess,
       mcLoadSess: mcLoadSess, mcPickKeys: mcPickKeys, mcStartMini5: mcStartMini5,
-      norm: norm, isRight: isRight, hintOf: hintOf,
+      norm: norm, isRight: isRight, hintOf: hintOf, alts: ENG_ALTS,
       state: est, words: ENG_WORDS, levels: ENG_LEVELS, round: ROUND,
       mcItems: ENG_MC_ITEMS, mcLevels: ENG_MC_LEVELS,
       get current() { return cur; }, get mcCurrent() { return mcur; },
