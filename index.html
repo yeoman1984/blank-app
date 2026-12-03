@@ -404,9 +404,10 @@
       <div class="card-title"><svg class="ico"><use href="#i-book-open"/></svg>小升初数学 · 分类题库</div>
       <div class="card-sub">按知识点分类练习 · 自己算，再看完整解析</div>
       <div id="versionLine" style="font-size:11px;color:var(--muted);margin-top:-6px;margin-bottom:8px"></div>
-      <div class="star-note">星级说明：星星 = 本分类单轮最好成绩，不是累计总分。</div>
+      <div class="star-note">星级说明：关卡星 = 本分类单轮最好成绩；今日 5 题只给「新做对」的题加段位星。</div>
     </div>
     <div class="card today-card" id="todayRec"></div>
+    <button class="btn hidden" id="mini5Btn" style="margin-top:8px"><svg class="ico"><use href="#i-star"/></svg>今日 5 题 · 随手练</button>
     <div id="levelList"></div>
     <button class="btn hidden" id="resumeBtn" style="margin-top:4px"><svg class="ico"><use href="#i-rotate-ccw"/></svg>继续上次练习</button>
     <button class="btn" id="wrongEntry" style="margin-top:12px"><svg class="ico"><use href="#i-book-open"/></svg>错题本 <span id="wrongCount"></span></button>
@@ -495,9 +496,10 @@
     <div class="card-title">英语 · 单词默写</div>
     <div class="card-sub">看中文写英文 · 6 关 · 每轮 10 词</div>
     <div id="engVersionLine" style="font-size:11px;color:var(--muted);margin-top:-6px;margin-bottom:8px"></div>
-    <div class="star-note">星级说明：星星 = 本关单轮最好成绩，满分 10 颗。</div>
+    <div class="star-note">星级说明：关卡星 = 本关单轮最好成绩（满分 10）；今日 5 词只给新记牢的词加段位星。</div>
   </div>
   <div class="card today-card" id="engTodayRec"></div>
+  <button class="btn hidden" id="engMini5Btn" style="margin-top:8px"><svg class="ico"><use href="#i-star"/></svg>今日 5 词 · 随手练</button>
   <div id="engLevelList"></div>
   <div class="card eng-mc-card">
     <div class="card-title">知识卡 · 辨析选择题</div>
@@ -541,7 +543,7 @@
 <div id="pageEngResult" class="hidden">
   <div class="card">
     <div class="result-big" id="engResultStars">0</div>
-    <div class="result-label">本关星星（单轮最好成绩，满分 10）</div>
+    <div class="result-label" id="engResultLabel">本关星星（单轮最好成绩，满分 10）</div>
     <div class="stat-row">
       <div><div class="stat-num" id="engResultCorrect">0</div><div class="stat-label">默对</div></div>
       <div><div class="stat-num" id="engResultWrong">0</div><div class="stat-label">默错</div></div>
@@ -572,6 +574,7 @@
     <div class="star-note">这些题来自报告里的音组读音、不规则动词、词形变化和易混搭配卡片。</div>
   </div>
   <div id="engMcLevelList"></div>
+  <button class="btn hidden" id="engMcMini5Btn" style="margin-top:8px"><svg class="ico"><use href="#i-star"/></svg>今日 5 题 · 随手练</button>
   <button class="btn hidden" id="engMcResumeBtn" style="margin-top:4px"><svg class="ico"><use href="#i-rotate-ccw"/></svg>继续上次选择题</button>
   <button class="btn" id="engMcWrongEntry" style="margin-top:12px"><svg class="ico"><use href="#i-book-open"/></svg>错题本 <span id="engMcWrongCount"></span></button>
   <button class="btn" id="engMcBackHome" style="margin-top:8px"><svg class="ico"><use href="#i-house"/></svg>返回英语首页</button>
@@ -597,7 +600,7 @@
 <div id="pageEngMcResult" class="hidden">
   <div class="card">
     <div class="result-big" id="engMcResultStars">0</div>
-    <div class="result-label">本关星星（单轮最好成绩，满分 10）</div>
+    <div class="result-label" id="engMcResultLabel">本关星星（单轮最好成绩，满分 10）</div>
     <div class="stat-row">
       <div><div class="stat-num" id="engMcResultCorrect">0</div><div class="stat-label">答对</div></div>
       <div><div class="stat-num" id="engMcResultWrong">0</div><div class="stat-label">答错</div></div>
@@ -2107,8 +2110,20 @@ var RANKS = [
 var STORE_KEY = 'math_qa_v1';
 var SESSION_KEY = 'math_qa_session_v1';
 // 版本信息：每次发新版时同步改这里即可，首页会自动显示。
-var APP_VERSION = 'v1.0.10';
-var APP_UPDATED = '2026-12-01';
+var APP_VERSION = 'v1.0.13';
+var APP_UPDATED = '2026-12-03';
+// 题目按 id 建一次索引：首页、统计、错题本都直接查表，不再反复全表扫描。
+var Q_BY_ID = {};
+QUESTIONS.forEach(function (q) { Q_BY_ID[q.id] = q; });
+// 正常运行时 id 不变；若会话里的旧 id 被重映射，补一次查表并回填索引，避免真题找不到。
+function qById(id) {
+  var q = Q_BY_ID[id];
+  if (q) return q;
+  for (var i = 0; i < QUESTIONS.length; i++) {
+    if (QUESTIONS[i].id === id) { Q_BY_ID[id] = QUESTIONS[i]; return QUESTIONS[i]; }
+  }
+  return null;
+}
 var versionLineEl = document.getElementById('versionLine');
 if (versionLineEl) versionLineEl.textContent = '版本 ' + APP_VERSION + ' · 更新于 ' + APP_UPDATED;
 // 题目稳定标识：基于题干指纹，不随题目在数组里的位置变化。
@@ -2123,18 +2138,18 @@ var UID_ALIAS = {
 function canonUid(u) { return UID_ALIAS[u] || u; }
 var BANK_FP = QUESTIONS.length + '_' + (QUESTIONS[0] ? QUESTIONS[0].uid : '') + '_' + (QUESTIONS.length ? QUESTIONS[QUESTIONS.length - 1].uid : '');
 function normalizeProgress(d) {
-  var out = { stars:{}, wrong:{}, history:[], version:2 };
+  var out = { stars:{}, wrong:{}, history:[], version:3, bonusStars:0 };
   if (!d || typeof d !== 'object') return out;
   out.stars = d.stars || {};
+  // 今日 5 题单独累计「新做对」星星，不写进分类最高成绩；旧备份没有这个字段，从 0 开始。
+  out.bonusStars = Number(d.bonusStars) || 0;
   out.history = Array.isArray(d.history) ? d.history.slice(-50) : [];
-  var byId = {};
-  QUESTIONS.forEach(function (q) { byId[q.id] = q; });
   Object.keys(d.wrong || {}).forEach(function (k) {
     var v = Number(d.wrong[k]) || 0;
     if (v <= 0) return;
     var uid = null;
     if (String(k).indexOf('u_') === 0) uid = String(k);
-    else if (byId[Number(k)]) uid = qKey(byId[Number(k)]);
+    else if (qById(Number(k))) uid = qKey(qById(Number(k)));
     if (uid) {
       uid = canonUid(uid); // 已删重复题的错题记录并到保留题上
       out.wrong[uid] = Math.max(out.wrong[uid] || 0, v);
@@ -2188,15 +2203,14 @@ function saveSession() {
   var solBody = document.getElementById('solBody');
   // 把这一轮的题目按稳定 uid 存一份：以后题库加题 / 重排，仍能按 uid 找回同一批题，
   // 正在做到一半的练习不会因版本更新而丢失。
-  var byId = {};
-  QUESTIONS.forEach(function (q) { byId[q.id] = q; });
-  var uids = current.ids.map(function (id) { var q = byId[id]; return q ? qKey(q) : ''; });
+  var uids = current.ids.map(function (id) { var q = qById(id); return q ? qKey(q) : ''; });
   if (!uids.length || uids.some(function (u) { return !u; })) uids = null; // 异常时退回旧格式，不写坏会话
   localStorage.setItem(SESSION_KEY, JSON.stringify({
     fp: BANK_FP,
     uids: uids || undefined,
     ids: current.ids.slice(), idx: current.idx, correct: current.correct,
     answered: current.answered, isWrongMode: current.isWrongMode,
+    isMini5: !!current.isMini5,
     categoryId: current.categoryId || 0,
     input: input ? input.value : '',
     feedback: feedback ? feedback.innerHTML : '',
@@ -2207,8 +2221,8 @@ function saveSession() {
 }
 function clearSession() { localStorage.removeItem(SESSION_KEY); }
 function totalStars() {
-  var n = 0;
-  for (var k in state.stars) if (state.stars.hasOwnProperty(k)) n += state.stars[k];
+  var n = Number(state.bonusStars) || 0; // 今日 5 题新做对的星星单独累计
+  for (var k in state.stars) if (state.stars.hasOwnProperty(k)) n += Number(state.stars[k]) || 0;
   return n;
 }
 function rankInfo() {
@@ -2260,7 +2274,7 @@ function renderHome() {
     var totalN = catIds.length;
     var wrongN = 0;
     catIds.forEach(function (id) {
-      var q = QUESTIONS.filter(function (x) { return x.id === id; })[0];
+      var q = qById(id);
       if (q && state.wrong[qKey(q)]) wrongN++;
     });
     // 这个分类是否有「未交卷」的练习，直接在卡片上提示，避免孩子找不到继续入口
@@ -2290,6 +2304,15 @@ function renderHome() {
       ' · 第 ' + (sess.idx + 1) + ' / ' + sess.ids.length + ' 题';
   }
   resumeBtn.classList.toggle('hidden', !sessOk);
+  // 有未交卷会话时先完成上一轮，避免「今日 5 题」覆盖正在做的练习
+  var mini5Btn = document.getElementById('mini5Btn');
+  if (mini5Btn) {
+    mini5Btn.classList.toggle('hidden', !!sessOk);
+    if (!mini5Btn._bound) {
+      mini5Btn._bound = true;
+      mini5Btn.addEventListener('click', startMini5);
+    }
+  }
   // 今日推荐：只告诉孩子「下一步做什么」，不显示正确率 / 排名
   var recBox = document.getElementById('todayRec');
   if (recBox) {
@@ -2392,7 +2415,7 @@ function renderStats() {
     var totalN = catIds.length;
     var wrongN = 0;
     ids.forEach(function (id) {
-      var q = QUESTIONS.filter(function (x) { return x.id === id; })[0];
+      var q = qById(id);
       if (q && state.wrong[qKey(q)] > 0) wrongN++;
     });
     // 每个分类的最近一次成绩：只显示答对数 / 总题数，不显示百分比、不排名
@@ -2507,11 +2530,39 @@ function requestFinish() {
     '未答题号：第 ' + undone.join('、') + ' 题。\n\n确定要现在完成练习吗？';
   document.getElementById('finishOverlay').classList.remove('hidden');
 }
-function startQuiz(ids, isWrongMode, categoryId) {
-  current = { ids:ids.slice(), idx:0, correct:0, answered:false, isWrongMode:!!isWrongMode, categoryId:categoryId || 0, answers:{} };
+// 今日 5 题：短回合入口。优先从「当前错题」和「本机没做过的题」里抽，
+// 不足 5 道再用做对过的题补齐。已经做对过的题即使这次又答对，也不再重复升星。
+function startMini5() {
+  var sess = loadSession();
+  if (sess && validSession(sess)) { restoreSession(); return; }
+  var done = doneUids(), wrong = {};
+  Object.keys(state.wrong || {}).forEach(function (u) {
+    if ((state.wrong[u] || 0) > 0) wrong[canonUid(u)] = 1;
+  });
+  var firstPool = [], restPool = [], seen = {};
+  QUESTIONS.forEach(function (q) {
+    var u = qKey(q);
+    if (seen[u]) return;
+    seen[u] = 1;
+    if (wrong[u] || !done[u]) firstPool.push(q.id);
+    else restPool.push(q.id);
+  });
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  var ids = shuffle(firstPool).concat(shuffle(restPool)).slice(0, 5);
+  if (ids.length) startQuiz(ids, false, 0, true);
+}
+function startQuiz(ids, isWrongMode, categoryId, isMini5) {
+  current = { ids:ids.slice(), idx:0, correct:0, answered:false, isWrongMode:!!isWrongMode,
+              isMini5:!!isMini5, categoryId:categoryId || 0, answers:{} };
   var catName = '练习';
   LEVELS.forEach(function (l) { if (l.id === current.categoryId) catName = l.name; });
-  document.getElementById('quizLevel').textContent = isWrongMode ? '错题重练' : catName;
+  document.getElementById('quizLevel').textContent = current.isMini5 ? '今日 5 题' : (isWrongMode ? '错题重练' : catName);
   renderQuestion();
   showPage('pageQuiz');
 }
@@ -2531,6 +2582,21 @@ function doneUids() {
   });
   return set;
 }
+// 已经做对过的题：v1.0.12 起历史逐题记 correctUids；旧记录无法区分对错，
+// 保守地把做过的题都算作已计星，但当前错题例外，避免重复加星又不挡错题重新拿星。
+function masteredUids() {
+  var set = {};
+  (state.history || []).forEach(function (h) {
+    if (!h) return;
+    var list = Array.isArray(h.correctUids) ? h.correctUids
+      : (Array.isArray(h.uids) ? h.uids.slice(0, Math.max(0, Number(h.done) || h.uids.length)) : []);
+    list.forEach(function (u) { if (u) set[canonUid(u)] = 1; });
+  });
+  Object.keys(state.wrong || {}).forEach(function (u) {
+    if ((state.wrong[u] || 0) > 0) delete set[canonUid(u)];
+  });
+  return set;
+}
 function closeModeSheet() { document.getElementById('modeOverlay').classList.add('hidden'); }
 function openModeSheet(lv) {
   var ids = CATEGORY_IDS[lv] || [];
@@ -2539,11 +2605,9 @@ function openModeSheet(lv) {
   LEVELS.forEach(function (l) { if (l.id === lv) name = l.name; });
   var sess = loadSession();
   var sessOk = validSession(sess) && !sess.isWrongMode && (sess.categoryId || 0) === lv;
-  var byId = {};
-  QUESTIONS.forEach(function (q) { byId[q.id] = q; });
-  var wrongIds = ids.filter(function (id) { var q = byId[id]; return q && state.wrong[qKey(q)] > 0; });
+  var wrongIds = ids.filter(function (id) { var q = qById(id); return q && state.wrong[qKey(q)] > 0; });
   var done = doneUids();
-  var freshIds = ids.filter(function (id) { var q = byId[id]; return q && !done[qKey(q)]; });
+  var freshIds = ids.filter(function (id) { var q = qById(id); return q && !done[qKey(q)]; });
   var lastWrongIds = lastRoundCategoryId === lv
     ? (lastRoundWrongIds || []).filter(function (id) { return ids.indexOf(id) >= 0; }) : [];
   var opts = [{ k:'start', t:'从头开始', s:'按题库顺序练这一关' }];
@@ -2573,14 +2637,10 @@ function handleMode(mode) {
   if (mode === 'lastwrong') {
     ids = lastRoundCategoryId === lv ? (lastRoundWrongIds || []).filter(function (id) { return ids.indexOf(id) >= 0; }) : [];
   } else if (mode === 'wrong') {
-    var byId = {};
-    QUESTIONS.forEach(function (q) { byId[q.id] = q; });
-    ids = ids.filter(function (id) { var q = byId[id]; return q && state.wrong[qKey(q)] > 0; });
+    ids = ids.filter(function (id) { var q = qById(id); return q && state.wrong[qKey(q)] > 0; });
   } else if (mode === 'fresh') {
     var done = doneUids();
-    var byId2 = {};
-    QUESTIONS.forEach(function (q) { byId2[q.id] = q; });
-    ids = ids.filter(function (id) { var q = byId2[id]; return q && !done[qKey(q)]; });
+    ids = ids.filter(function (id) { var q = qById(id); return q && !done[qKey(q)]; });
   }
   if (!ids.length) { renderHome(); return; }
   startQuiz(ids, mode === 'lastwrong' || mode === 'wrong', lv);
@@ -2594,7 +2654,7 @@ function bindSolutionToggle() {
   }
 }
 function renderQuestion(saved) {
-  var q = QUESTIONS.filter(function (x) { return x.id === current.ids[current.idx]; })[0];
+  var q = qById(current.ids[current.idx]);
   if (!q) { finishQuiz(); return; }
   var snap = saved || current.answers[current.idx] || null;
   current.answered = snap ? !!snap.answered : false;
@@ -2604,6 +2664,8 @@ function renderQuestion(saved) {
   if (q.img && typeof IMAGES !== 'undefined' && IMAGES[q.img]) {
     var fig = document.createElement('img');
     fig.className = 'q-figure';
+    fig.loading = 'lazy';
+    fig.decoding = 'async';
     fig.src = IMAGES[q.img];
     fig.alt = '题目图形';
     fig.addEventListener('click', function () { this.classList.toggle('q-figure-zoom'); });
@@ -2650,6 +2712,97 @@ function normalize(s) {
   s = s.replace(/[零一二两三四五六七八九十百]/g, function (c) { return cn[c] !== undefined ? cn[c] : c; });
   return s;
 }
+// 24 点这类「用给定数字组成算式」的题：按表达式语义判，不做字符串比对。
+// 例如 3×7+8-5 与 7×3+8−5 是同一个答案；只要四个数各用一次、算到目标值就算对。
+function exprPuzzle(q) {
+  if (!q) return null;
+  var text = String(q.q || ''), tag = String(q.tag || '');
+  if (!/每个数必须用且只能用一次/.test(text)) return null;
+  var tm = text.match(/(?:得数为|结果为|凑成|算)\s*(\d+(?:\.\d+)?)/);
+  var target = tm ? Number(tm[1]) : (/24\s*点/.test(tag) ? 24 : null);
+  if (target === null || !isFinite(target)) return null;
+  var cm = text.match(/([一二两三四五六七八九十0-9]+)\s*个数\s*([0-9、，,\s]+?)\s*组成算式/);
+  if (!cm) return null;
+  var cntMap = { '一':1, '二':2, '两':2, '三':3, '四':4, '五':5, '六':6, '七':7, '八':8, '九':9, '十':10 };
+  var count = Number(cm[1]);
+  if (!count) count = cntMap[cm[1]] || 0;
+  var nums = cm[2].match(/\d+(?:\.\d+)?/g);
+  if (!nums || nums.length !== count) return null;
+  return { nums: nums.map(Number), target: target };
+}
+function exprNormAnswer(s) {
+  s = String(s == null ? '' : s);
+  s = s.replace(/[\uFF10-\uFF19]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+  s = s.replace(/．/g, '.');
+  s = s.replace(/＋/g, '+').replace(/[−—–﹣－]/g, '-')
+       .replace(/[×✕✖·＊xX]/g, '*').replace(/[÷∕／]/g, '/')
+       .replace(/（/g, '(').replace(/）/g, ')').replace(/＝/g, '=');
+  s = s.replace(/答案不唯一/g, '');
+  s = s.replace(/[\s。；;，,、：“”"'\[\]【】]/g, '');
+  return s;
+}
+function evalExprAnswer(input, puzzle) {
+  var s = exprNormAnswer(input);
+  if (!s) return false;
+  // 允许写 =24 也允许不写；写了别的得数就不算对。
+  var claim = s.match(/=([\d.]+)$/);
+  if (claim) {
+    var cv = Number(claim[1]);
+    if (!isFinite(cv) || Math.abs(cv - puzzle.target) > 1e-9) return false;
+    s = s.slice(0, -claim[0].length);
+  }
+  var pos = 0, used = [];
+  function peek() { return s.charAt(pos); }
+  function eat(c) { if (peek() === c) { pos++; return true; } return false; }
+  function number() {
+    var start = pos;
+    while (pos < s.length && /[0-9.]/.test(s.charAt(pos))) pos++;
+    var tok = s.slice(start, pos);
+    if (!/^\d+(?:\.\d+)?$/.test(tok)) return null;
+    var n = Number(tok);
+    used.push(n);
+    return n;
+  }
+  function factor() {
+    if (eat('(')) {
+      var v = expr();
+      if (v === null || !eat(')')) return null;
+      return v;
+    }
+    if (peek() === '-') { pos++; var n = factor(); return n === null ? null : -n; }
+    if (peek() === '+') { pos++; return factor(); }
+    return number();
+  }
+  function term() {
+    var v = factor();
+    if (v === null) return null;
+    while (peek() === '*' || peek() === '/') {
+      var op = s.charAt(pos++), r = factor();
+      if (r === null) return null;
+      if (op === '/') { if (r === 0) return null; v = v / r; }
+      else v = v * r;
+    }
+    return v;
+  }
+  function expr() {
+    var v = term();
+    if (v === null) return null;
+    while (peek() === '+' || peek() === '-') {
+      var op = s.charAt(pos++), r = term();
+      if (r === null) return null;
+      v = op === '+' ? v + r : v - r;
+    }
+    return v;
+  }
+  var val = expr();
+  if (val === null || pos !== s.length) return false;
+  if (Math.abs(val - puzzle.target) > 1e-9) return false;
+  if (used.length !== puzzle.nums.length) return false;
+  var a = used.slice().sort(function (x, y) { return x - y; });
+  var b = puzzle.nums.slice().sort(function (x, y) { return x - y; });
+  for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
 function checkAnswer(input, q) {
   var a = normalize(input), keys = q.accepts || [q.answer];
   // 老数据兼容：accepts 曾被误写成字符串，按字符遍历会把 125.6 拆成 1/2/5/./6。
@@ -2657,6 +2810,9 @@ function checkAnswer(input, q) {
   for (var i = 0; i < keys.length; i++) {
     if (a === normalize(keys[i])) return true;
   }
+  // 组成算式类题目不能用「首个数字相同」兜底：7+3+8+5 的首数也是 7，但不能算对。
+  var puzzle = exprPuzzle(q);
+  if (puzzle) return evalExprAnswer(input, puzzle);
   var nums = a.match(/\d+\.?\d*/g);
   for (var j = 0; j < keys.length; j++) {
     var kn = normalize(keys[j]).match(/\d+\.?\d*/g);
@@ -2670,7 +2826,7 @@ function submitAnswer() {
   var val = input.value.trim();
   if (!val) { input.focus(); return; }
   current.answered = true;
-  var q = QUESTIONS.filter(function (x) { return x.id === current.ids[current.idx]; })[0];
+  var q = qById(current.ids[current.idx]);
   var ok = checkAnswer(val, q);
   input.disabled = true;
   if (ok) {
@@ -2708,8 +2864,22 @@ function submitAnswer() {
   saveSession();
 }
 function finishQuiz() {
-  var star = current.correct;
-  if (!current.isWrongMode && current.categoryId) {
+  // 今日 5 题：只有「之前没做对过、这次又答对」的题才给段位加星；
+  // 普通分类练习仍按本分类单轮最好成绩记星，规则不变。
+  var masteredBefore = current.isMini5 ? masteredUids() : null;
+  var correctUids = [], firstCorrectUids = [];
+  Object.keys(current.answers).forEach(function (k) {
+    var snap = current.answers[k];
+    if (!snap || !snap.answered || snap.ok !== true) return;
+    var q = qById(current.ids[Number(k)]);
+    if (!q) return;
+    var u = qKey(q);
+    correctUids.push(u);
+    if (current.isMini5 && !masteredBefore[u]) firstCorrectUids.push(u);
+  });
+  var star = current.isMini5 ? firstCorrectUids.length : current.correct;
+  if (current.isMini5) state.bonusStars = (Number(state.bonusStars) || 0) + star;
+  if (!current.isMini5 && !current.isWrongMode && current.categoryId) {
     var lv = current.categoryId;
     if (!state.stars[lv] || star > state.stars[lv]) state.stars[lv] = star;
   }
@@ -2729,21 +2899,21 @@ function finishQuiz() {
   var catName = '自由练习';
   if (current.isWrongMode) catName = '错题重练';
   else LEVELS.forEach(function (l) { if (l.id === current.categoryId) catName = l.name; });
-  var idMap = {};
-  QUESTIONS.forEach(function (q) { idMap[q.id] = q; });
   // 只记真正作答过的题：整轮题目里没确认答案的不算「做过」，否则「只练未做题」会被整轮题误判
   var roundUids = [];
   Object.keys(current.answers).forEach(function (k) {
     var snap = current.answers[k];
     if (snap && snap.answered) {
-      var q = idMap[current.ids[Number(k)]];
+      var q = qById(current.ids[Number(k)]);
       if (q) roundUids.push(qKey(q));
     }
   });
-  var roundWrongUids = roundWrongIds.map(function (id) { var q = idMap[id]; return q ? qKey(q) : ''; }).filter(Boolean);
+  var roundWrongUids = roundWrongIds.map(function (id) { var q = qById(id); return q ? qKey(q) : ''; }).filter(Boolean);
   state.history.push({
     ts: Date.now(), correct: current.correct, total: current.ids.length,
     done: doneCount, wrong: roundWrongIds.length, wrongUids: roundWrongUids,
+    correctUids: correctUids, firstCorrectUids: firstCorrectUids,
+    earnedStars: star, isMini5: !!current.isMini5,
     categoryId: current.categoryId || 0, categoryName: catName, uids: roundUids
   });
   state.history = state.history.slice(-50);
@@ -2761,6 +2931,9 @@ function finishQuiz() {
   document.getElementById('resultTotal').textContent = current.ids.length;
   var skipped = current.ids.length - doneN;
   var tip = current.correct === current.ids.length ? '全对！这一关稳了。' : '错题已收进错题本，过几天再来练一次。';
+  if (current.isMini5) {
+    tip = '今日 5 题里新做对 ' + star + ' 题，已计入段位；之前做对过的题不重复加星。';
+  }
   if (skipped > 0) tip += '还有 ' + skipped + ' 题没做，下次可以选题号补上。';
   document.getElementById('resultTip').textContent = tip;
   // 本轮做错的题，供「只练本轮错题」和「回看本轮错题」入口使用
@@ -2781,10 +2954,10 @@ function renderWrong(idsArg) {
   shownWrongIds = ids.slice();
   var html = '';
   ids.forEach(function (id) {
-    var q = QUESTIONS.filter(function (x) { return x.id === id; })[0];
+    var q = qById(id);
     if (!q) return;
     var figHtml = (q.img && typeof IMAGES !== 'undefined' && IMAGES[q.img])
-      ? '<img class="wrong-fig" src="' + IMAGES[q.img] + '" alt="题目图形">' : '';
+      ? '<img class="wrong-fig" loading="lazy" decoding="async" src="' + IMAGES[q.img] + '" alt="题目图形">' : '';
     html += '<div class="wrong-item"><div class="wrong-q">' + q.q + '</div>' + figHtml +
       '<div class="wrong-answer">正确：' + q.answer + '</div>' +
       '<div class="wrong-explain">' + q.solution.split('\n')[0] + '</div>' +
@@ -2812,6 +2985,7 @@ function restoreSession() {
   current = {
     ids: ids, idx: s.idx, correct: s.correct || 0,
     answered: !!s.answered, isWrongMode: !!s.isWrongMode,
+    isMini5: !!s.isMini5,
     categoryId: s.categoryId || 0, answers: ans
   };
   // 兼容旧会话（没有 answers 字段）：把当前这一题的快照补进去
@@ -2870,7 +3044,10 @@ document.getElementById('finishConfirm').addEventListener('click', function () {
   closeFinishModal();
   finishQuiz();
 });
-document.getElementById('retryBtn').addEventListener('click', function () { startQuiz(current.ids, current.isWrongMode, current.categoryId); });
+document.getElementById('retryBtn').addEventListener('click', function () {
+  if (current && current.isMini5) { startMini5(); return; } // 今日 5 题再练一次换一批，优先未做 / 错题
+  startQuiz(current.ids, current.isWrongMode, current.categoryId);
+});
 document.getElementById('retryWrongBtn').addEventListener('click', function () {
   if (lastRoundWrongIds.length) startQuiz(lastRoundWrongIds, true, current.categoryId);
 });
@@ -2936,8 +3113,8 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
 (function () {
   'use strict';
 
-  var E_VERSION = 'v1.0.10';
-  var E_UPDATED = '2026-12-01';
+  var E_VERSION = 'v1.0.13';
+  var E_UPDATED = '2026-12-03';
   var E_STORE = 'eng_qa_v1';
   var E_SESS = 'eng_qa_session_v1';
   var MC_SESS = 'eng_mc_session_v1';
@@ -2963,9 +3140,26 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
 
   // ---------- 进度存取 ----------
   // est.mc 是选择题独立的进度；旧版备份没有这个字段时自动补空，不破坏已有默写进度。
-  var est = { stars: {}, wrong: {}, done: {}, history: [],
-              mc: { stars: {}, wrong: {}, done: {}, history: [] } };
-  function blankMc() { return { stars: {}, wrong: {}, done: {}, history: [] }; }
+  var est = { stars: {}, wrong: {}, done: {}, mastered: {}, bonusStars: 0, history: [],
+              mc: { stars: {}, wrong: {}, done: {}, mastered: {}, bonusStars: 0, history: [] } };
+  function blankMc() { return { stars: {}, wrong: {}, done: {}, mastered: {}, bonusStars: 0, history: [] }; }
+  // 旧备份没有逐题正确记录时：有历史就按历史里实际作答的题保守认作已计星，
+  // 没历史就按 done 推定；当前错词 / 错题例外，仍允许重新拿星。
+  function deriveMastered(done, wrong, history) {
+    var out = {};
+    if (Array.isArray(history) && history.length) {
+      history.forEach(function (h) {
+        if (!h) return;
+        var keys = Array.isArray(h.correctKeys) ? h.correctKeys
+          : (Array.isArray(h.keys) ? h.keys.slice(0, Math.max(0, Number(h.done) || h.keys.length)) : []);
+        keys.forEach(function (k) { if (k) out[k] = 1; });
+      });
+    } else {
+      Object.keys(done || {}).forEach(function (k) { out[k] = 1; });
+    }
+    Object.keys(wrong || {}).forEach(function (k) { if ((wrong[k] || 0) > 0) delete out[k]; });
+    return out;
+  }
   function loadStore() {
     try {
       var d = JSON.parse(localStorage.getItem(E_STORE) || 'null');
@@ -2973,12 +3167,18 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
         est.stars = d.stars && typeof d.stars === 'object' ? d.stars : {};
         est.wrong = d.wrong && typeof d.wrong === 'object' ? d.wrong : {};
         est.done = d.done && typeof d.done === 'object' ? d.done : {};
+        est.mastered = d.mastered && typeof d.mastered === 'object'
+          ? d.mastered : deriveMastered(d.done, d.wrong, d.history);
+        est.bonusStars = Number(d.bonusStars) || 0;
         est.history = Array.isArray(d.history) ? d.history : [];
         var m = d.mc;
         est.mc = m && typeof m === 'object' ? {
           stars: m.stars && typeof m.stars === 'object' ? m.stars : {},
           wrong: m.wrong && typeof m.wrong === 'object' ? m.wrong : {},
           done: m.done && typeof m.done === 'object' ? m.done : {},
+          mastered: m.mastered && typeof m.mastered === 'object'
+            ? m.mastered : deriveMastered(m.done, m.wrong, m.history),
+          bonusStars: Number(m.bonusStars) || 0,
           history: Array.isArray(m.history) ? m.history : []
         } : blankMc();
       }
@@ -2987,10 +3187,12 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
   function saveStore() {
     try {
       localStorage.setItem(E_STORE, JSON.stringify({
-        version: 2, stars: est.stars, wrong: est.wrong,
-        done: est.done, history: est.history.slice(-50),
+        version: 3, stars: est.stars, wrong: est.wrong, done: est.done,
+        mastered: est.mastered, bonusStars: est.bonusStars,
+        history: est.history.slice(-50),
         mc: {
           stars: est.mc.stars, wrong: est.mc.wrong, done: est.mc.done,
+          mastered: est.mc.mastered, bonusStars: est.mc.bonusStars,
           history: est.mc.history.slice(-50)
         }
       }));
@@ -3084,6 +3286,9 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
       rBtn.classList.toggle('hidden', !ok);
     }
 
+    var m5 = document.getElementById('engMini5Btn');
+    if (m5) m5.classList.toggle('hidden', validSess(loadSess()));
+
     // 今日推荐：只给下一步，不显示正确率 / 排名
     var rec = document.getElementById('engTodayRec');
     if (rec) {
@@ -3122,6 +3327,23 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
     }
     return a;
   }
+  // 今日 5 题共用：错题 / 没做过的优先，不足再用做过的补齐。
+  function pickByPriority(list, keyOf, wrongMap, doneMap, n) {
+    var first = [], rest = [];
+    (list || []).forEach(function (item) {
+      var k = keyOf(item);
+      if ((wrongMap[k] || 0) > 0 || !doneMap[k]) first.push(item);
+      else rest.push(item);
+    });
+    return shuffle(first).concat(shuffle(rest)).slice(0, n).map(keyOf);
+  }
+  function startMini5() {
+    var s = loadSess();
+    if (validSess(s)) { resumeSess(); return; }
+    var keys = pickByPriority(ENG_WORDS || [], function (w) { return w.k; },
+      est.wrong, est.done, 5);
+    if (keys.length) startRound(0, 'mini5', keys, true);
+  }
   function pickKeys(lv, mode) {
     var pool = (BY_LV[lv] || []).slice();
     if (!pool.length) return [];
@@ -3142,12 +3364,14 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
 
   // ---------- 一轮练习 ----------
   var cur = null;
-  function startRound(lv, mode, keys) {
+  function startRound(lv, mode, keys, isMini5) {
     var list = keys || pickKeys(lv, mode);
     if (!list.length) { renderEngHome(); return; }
-    cur = { keys: list, idx: 0, correct: 0, answers: {}, lv: lv, mode: mode || 'start' };
+    cur = { keys: list, idx: 0, correct: 0, answers: {}, lv: lv,
+            mode: mode || 'start', isMini5: !!isMini5 };
     var lvEl = document.getElementById('engLevel');
-    if (lvEl) lvEl.textContent = (LV_NAME[lv] || '单词') + (mode === 'wrong' ? ' · 错词' : '');
+    if (lvEl) lvEl.textContent = cur.isMini5 ? '今日 5 词'
+      : (LV_NAME[lv] || '单词') + (mode === 'wrong' ? ' · 错词' : '');
     renderQ();
     engShow('pageEngQuiz');
   }
@@ -3205,11 +3429,13 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
     var w = WORD_BY_K[cur.keys[cur.idx]];
     if (!w) return;
     var ok = isRight(val, w.word);
+    var first = !est.mastered[w.k];   // 这次是不是首次默对，决定今日 5 词是否加星
 
     // 「做过」= 提交过答案，答对答错都算；错词连对两次才移出
     est.done[w.k] = 1;
     if (ok) {
       cur.correct++;
+      est.mastered[w.k] = 1;
       var n = est.wrong[w.k] || 0;
       if (n > 0) {
         if (n >= 2) delete est.wrong[w.k];
@@ -3232,7 +3458,8 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
     var fb = document.getElementById('engFeedback');
     if (fb) fb.innerHTML = html;
 
-    cur.answers[cur.idx] = { answered: true, ok: ok, input: val, hint: hintShown, feedback: html };
+    cur.answers[cur.idx] = { answered: true, ok: ok, first: first,
+                             input: val, hint: hintShown, feedback: html };
     var sb = document.getElementById('engSubmit');
     if (sb) sb.classList.add('hidden');
     var hb = document.getElementById('engHintBtn');
@@ -3245,24 +3472,31 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
   function finishRound() {
     if (!cur) return;
     var star = cur.correct;
-    if (cur.mode !== 'wrong' && cur.lv) {
-      if (!est.stars[cur.lv] || star > est.stars[cur.lv]) est.stars[cur.lv] = star;
-    }
-    var wrongKeys = [];
+    var correctKeys = [], firstCorrectKeys = [], wrongKeys = [];
     var answered = 0;
     Object.keys(cur.answers).forEach(function (k) {
       var s = cur.answers[k];
       if (!s || !s.answered) return;
       answered++;
-      if (s.ok === false) {
-        var key = cur.keys[Number(k)];
-        if (key) wrongKeys.push(key);
-      }
+      var key = cur.keys[Number(k)];
+      if (!key) return;
+      if (s.ok === true) {
+        correctKeys.push(key);
+        if (cur.isMini5 && s.first) firstCorrectKeys.push(key);
+      } else if (s.ok === false) wrongKeys.push(key);
     });
+    if (cur.isMini5) {
+      star = firstCorrectKeys.length;
+      est.bonusStars = (Number(est.bonusStars) || 0) + star;
+    } else if (cur.mode !== 'wrong' && cur.lv) {
+      if (!est.stars[cur.lv] || star > est.stars[cur.lv]) est.stars[cur.lv] = star;
+    }
     est.history.push({
-      ts: Date.now(), lv: cur.lv || 0, lvName: LV_NAME[cur.lv] || '默写',
+      ts: Date.now(), lv: cur.lv || 0, lvName: cur.isMini5 ? '今日 5 词' : (LV_NAME[cur.lv] || '默写'),
       correct: cur.correct, total: cur.keys.length, done: answered,
-      wrong: wrongKeys.length, wrongKeys: wrongKeys, keys: cur.keys.slice()
+      wrong: wrongKeys.length, wrongKeys: wrongKeys, keys: cur.keys.slice(),
+      correctKeys: correctKeys, firstCorrectKeys: firstCorrectKeys,
+      earnedStars: star, isMini5: !!cur.isMini5
     });
     est.history = est.history.slice(-50);
     saveStore();
@@ -3270,6 +3504,10 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
 
     var rs = document.getElementById('engResultStars');
     if (rs) rs.textContent = new Array(star + 1).join('★') + new Array(cur.keys.length - star + 1).join('☆');
+    var rlabel = document.getElementById('engResultLabel');
+    if (rlabel) rlabel.textContent = cur.isMini5
+      ? '今日 5 词 · 新记牢 ' + star + ' 词计入段位'
+      : '本关星星（单轮最好成绩，满分 10）';
     var rc = document.getElementById('engResultCorrect');
     if (rc) rc.textContent = cur.correct;
     var rw = document.getElementById('engResultWrong');
@@ -3281,6 +3519,7 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
       var skipped = cur.keys.length - answered;
       var txt = cur.correct === cur.keys.length ? '全对！这一关的词都记住了。'
         : '默错的词已收进错词本，明天再练一次就稳了。';
+      if (cur.isMini5) txt = '今日 5 词里新记牢 ' + star + ' 个，已计入段位；之前默对过的词不重复加星。';
       if (skipped > 0) txt += '还有 ' + skipped + ' 个词没写，下次可以接着练。';
       tip.textContent = txt;
     }
@@ -3288,6 +3527,7 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
     var rwb = document.getElementById('engRetryWrong');
     if (rwb) rwb.classList.toggle('hidden', !wrongKeys.length);
     engShow('pageEngResult');
+    if (subject === 'eng') applyEngRank();   // 段位卡和结果页数字同步更新
   }
 
   var lastWrongKeys = [];
@@ -3326,7 +3566,7 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
     try {
       localStorage.setItem(E_SESS, JSON.stringify({
         keys: cur.keys, idx: cur.idx, correct: cur.correct,
-        answers: cur.answers, lv: cur.lv, mode: cur.mode
+        answers: cur.answers, lv: cur.lv, mode: cur.mode, isMini5: !!cur.isMini5
       }));
     } catch (e) {}
   }
@@ -3345,10 +3585,11 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
     cur = {
       keys: s.keys.slice(), idx: s.idx, correct: s.correct || 0,
       answers: s.answers && typeof s.answers === 'object' ? s.answers : {},
-      lv: s.lv || 0, mode: s.mode || 'start'
+      lv: s.lv || 0, mode: s.mode || 'start', isMini5: !!s.isMini5
     };
     var lvEl = document.getElementById('engLevel');
-    if (lvEl) lvEl.textContent = (LV_NAME[cur.lv] || '单词') + (cur.mode === 'wrong' ? ' · 错词' : '');
+    if (lvEl) lvEl.textContent = cur.isMini5 ? '今日 5 词'
+      : (LV_NAME[cur.lv] || '单词') + (cur.mode === 'wrong' ? ' · 错词' : '');
     renderQ();
     engShow('pageEngQuiz');
     return true;
@@ -3417,13 +3658,22 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
     }
     return shuffle(pool).slice(0, ROUND).map(function (m) { return m.k; });
   }
+  function mcStartMini5() {
+    var s = mcLoadSess();
+    if (mcValidSess(s)) { mcResumeSess(); return; }
+    var keys = pickByPriority(ENG_MC_ITEMS || [], function (m) { return m.k; },
+      est.mc.wrong, est.mc.done, 5);
+    if (keys.length) mcStartRound(0, 'mini5', keys, true);
+  }
 
-  function mcStartRound(lv, mode, keys) {
+  function mcStartRound(lv, mode, keys, isMini5) {
     var list = keys || mcPickKeys(lv, mode);
     if (!list.length) { mcRenderHome(); return; }
-    mcur = { keys: list, idx: 0, correct: 0, answers: {}, lv: lv, mode: mode || 'start' };
+    mcur = { keys: list, idx: 0, correct: 0, answers: {}, lv: lv,
+             mode: mode || 'start', isMini5: !!isMini5 };
     var lvEl = document.getElementById('engMcLevel');
-    if (lvEl) lvEl.textContent = (MC_LV_NAME[lv] || '选择题') + (mode === 'wrong' ? ' · 错题' : '');
+    if (lvEl) lvEl.textContent = mcur.isMini5 ? '今日 5 题'
+      : (MC_LV_NAME[lv] || '选择题') + (mode === 'wrong' ? ' · 错题' : '');
     mcRenderQ();
     engShow('pageEngMcQuiz');
   }
@@ -3475,10 +3725,12 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
     var m = MC_BY_K[mcur.keys[mcur.idx]];
     if (!m || i < 0 || i > 3) return;
     var ok = (i === m.a);
+    var first = !est.mc.mastered[m.k];
 
     est.mc.done[m.k] = 1;
     if (ok) {
       mcur.correct++;
+      est.mc.mastered[m.k] = 1;
       var w = est.mc.wrong[m.k] || 0;
       if (w > 0) {
         if (w >= 2) delete est.mc.wrong[m.k];
@@ -3492,7 +3744,7 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
     var html = '<div class="feedback ' + (ok ? 'ok' : 'no') + '">' +
       (ok ? '答对了！' : '这个不对，正确答案是 ' + 'ABCD'.charAt(m.a) + '. ' + m.opts[m.a]) +
       '</div><div class="eng-ex"><span class="k">解析</span> ' + m.ex + '</div>';
-    mcur.answers[mcur.idx] = { answered: true, ok: ok, picked: i, feedback: html };
+    mcur.answers[mcur.idx] = { answered: true, ok: ok, first: first, picked: i, feedback: html };
 
     var opts = document.getElementById('engMcOpts');
     if (opts) opts.innerHTML = mcOptHtml(m, mcur.answers[mcur.idx]);
@@ -3507,23 +3759,32 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
     if (!mcur || mcur.finished) return;
     mcur.finished = true;                 // 防止最后一题被重复点「下一题」时结算两次
     var star = mcur.correct;
-    if (mcur.mode !== 'wrong' && mcur.lv) {
-      if (!est.mc.stars[mcur.lv] || star > est.mc.stars[mcur.lv]) est.mc.stars[mcur.lv] = star;
-    }
-    var wrongKeys = [], answered = 0;
+    var correctKeys = [], firstCorrectKeys = [], wrongKeys = [];
+    var answered = 0;
     Object.keys(mcur.answers).forEach(function (k) {
       var s = mcur.answers[k];
       if (!s || !s.answered) return;
       answered++;
-      if (s.ok === false) {
-        var key = mcur.keys[Number(k)];
-        if (key) wrongKeys.push(key);
-      }
+      var key = mcur.keys[Number(k)];
+      if (!key) return;
+      if (s.ok === true) {
+        correctKeys.push(key);
+        if (mcur.isMini5 && s.first) firstCorrectKeys.push(key);
+      } else if (s.ok === false) wrongKeys.push(key);
     });
+    if (mcur.isMini5) {
+      star = firstCorrectKeys.length;
+      est.mc.bonusStars = (Number(est.mc.bonusStars) || 0) + star;
+    } else if (mcur.mode !== 'wrong' && mcur.lv) {
+      if (!est.mc.stars[mcur.lv] || star > est.mc.stars[mcur.lv]) est.mc.stars[mcur.lv] = star;
+    }
     est.mc.history.push({
-      ts: Date.now(), lv: mcur.lv || 0, lvName: MC_LV_NAME[mcur.lv] || '选择题',
+      ts: Date.now(), lv: mcur.lv || 0,
+      lvName: mcur.isMini5 ? '今日 5 题' : (MC_LV_NAME[mcur.lv] || '选择题'),
       correct: mcur.correct, total: mcur.keys.length, done: answered,
-      wrong: wrongKeys.length, wrongKeys: wrongKeys, keys: mcur.keys.slice(), type: 'mc'
+      wrong: wrongKeys.length, wrongKeys: wrongKeys, keys: mcur.keys.slice(), type: 'mc',
+      correctKeys: correctKeys, firstCorrectKeys: firstCorrectKeys,
+      earnedStars: star, isMini5: !!mcur.isMini5
     });
     est.mc.history = est.mc.history.slice(-50);
     saveStore();
@@ -3532,6 +3793,10 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
     var rs = document.getElementById('engMcResultStars');
     if (rs) rs.textContent = new Array(star + 1).join('★') +
       new Array(mcur.keys.length - star + 1).join('☆');
+    var rlabel = document.getElementById('engMcResultLabel');
+    if (rlabel) rlabel.textContent = mcur.isMini5
+      ? '今日 5 题 · 新答对 ' + star + ' 题计入段位'
+      : '本关星星（单轮最好成绩，满分 10）';
     var rc = document.getElementById('engMcResultCorrect');
     if (rc) rc.textContent = mcur.correct;
     var rw = document.getElementById('engMcResultWrong');
@@ -3543,6 +3808,7 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
       var skipped = mcur.keys.length - answered;
       var txt = mcur.correct === mcur.keys.length ? '全对！这些规律都记住了。'
         : '答错的题已收进错题本，回看解析再练一次。';
+      if (mcur.isMini5) txt = '今日 5 题里新答对 ' + star + ' 题，已计入段位；之前答对过的题不重复加星。';
       if (skipped > 0) txt += '还有 ' + skipped + ' 题没做，下次可以接着练。';
       tip.textContent = txt;
     }
@@ -3550,6 +3816,7 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
     var rwb = document.getElementById('engMcRetryWrong');
     if (rwb) rwb.classList.toggle('hidden', !wrongKeys.length);
     engShow('pageEngMcResult');
+    if (subject === 'eng') applyEngRank();
   }
 
   function mcRenderHome() {
@@ -3585,6 +3852,8 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
       }
       rb.classList.toggle('hidden', !ok);
     }
+    var m5 = document.getElementById('engMcMini5Btn');
+    if (m5) m5.classList.toggle('hidden', mcValidSess(mcLoadSess()));
     engShow('pageEngMcHome');
   }
 
@@ -3619,7 +3888,7 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
     try {
       localStorage.setItem(MC_SESS, JSON.stringify({
         keys: mcur.keys, idx: mcur.idx, correct: mcur.correct,
-        answers: mcur.answers, lv: mcur.lv, mode: mcur.mode
+        answers: mcur.answers, lv: mcur.lv, mode: mcur.mode, isMini5: !!mcur.isMini5
       }));
     } catch (e) {}
   }
@@ -3638,11 +3907,11 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
     mcur = {
       keys: s.keys.slice(), idx: s.idx, correct: s.correct || 0,
       answers: s.answers && typeof s.answers === 'object' ? s.answers : {},
-      lv: s.lv || 0, mode: s.mode || 'start'
+      lv: s.lv || 0, mode: s.mode || 'start', isMini5: !!s.isMini5
     };
     var lvEl = document.getElementById('engMcLevel');
-    if (lvEl) lvEl.textContent = (MC_LV_NAME[mcur.lv] || '选择题') +
-      (mcur.mode === 'wrong' ? ' · 错题' : '');
+    if (lvEl) lvEl.textContent = mcur.isMini5 ? '今日 5 题'
+      : (MC_LV_NAME[mcur.lv] || '选择题') + (mcur.mode === 'wrong' ? ' · 错题' : '');
     mcRenderQ();
     engShow('pageEngMcQuiz');
     return true;
@@ -3780,6 +4049,46 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
     engShow('pageEngStats');
   }
 
+  // ---------- 英语段位 ----------
+  // 复用数学那张段位卡，但数字只取英语：默写关卡星 + 选择题关卡星 + 今日 5 题新做对星。
+  function applyEngRank() {
+    var list = (typeof RANKS !== 'undefined' && Array.isArray(RANKS)) ? RANKS : [
+      { min:0, name:'黑铁', color:'#5F5E5A', bg:'#EDEBE6' },
+      { min:100, name:'永恒钻石', color:'#185FA5', bg:'#E6F1FB' }
+    ];
+    var dictN = 0, mcN = 0;
+    Object.keys(est.stars || {}).forEach(function (k) { dictN += Number(est.stars[k]) || 0; });
+    Object.keys(est.mc.stars || {}).forEach(function (k) { mcN += Number(est.mc.stars[k]) || 0; });
+    var n = dictN + mcN + (Number(est.bonusStars) || 0) + (Number(est.mc.bonusStars) || 0);
+    var r = list[0];
+    list.forEach(function (x) { if (n >= x.min) r = x; });
+    var card = document.getElementById('rankCard');
+    if (!card) return;
+    card.classList.remove('hidden');
+    card.style.setProperty('--rank-color', r.color);
+    card.style.setProperty('--rank-bg', r.bg);
+    var nameEl = document.getElementById('rank');
+    if (nameEl) nameEl.textContent = r.name;
+    var icon = document.getElementById('rankIcon');
+    if (icon) icon.innerHTML = (r.name === '源能战魂' || r.name === '神话')
+      ? '<svg class="ico" style="width:1.3em;height:1.3em;margin:0"><use href="#i-star"/></svg>'
+      : '<svg class="ico" style="width:1.3em;height:1.3em;margin:0"><use href="#i-trophy"/></svg>';
+    var next = null;
+    list.forEach(function (x) { if (x.min > r.min && !next) next = x; });
+    var hint = document.getElementById('rankNext');
+    var fill = document.getElementById('rankProgressFill');
+    if (next) {
+      if (hint) hint.textContent = '再得 ' + (next.min - n) + ' 星升到「' + next.name + '」';
+      if (fill) fill.style.width = Math.max(0, Math.min(100,
+        Math.round((n - r.min) / (next.min - r.min) * 100))) + '%';
+    } else {
+      if (hint) hint.textContent = '已达最高段位 · 太强了';
+      if (fill) fill.style.width = '100%';
+    }
+    var total = document.getElementById('rankTotal');
+    if (total) total.textContent = '累计 ' + n + ' 星 · 默写 ' + dictN + ' + 选择 ' + mcN;
+  }
+
   // ---------- 科目切换 ----------
   var subject = 'math';
   function setSubject(s) {
@@ -3787,7 +4096,7 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
     var title = document.getElementById('appTitle');
     if (title) title.textContent = subject === 'eng' ? '英语默写 · 单词闯关' : '数学闯关 · 解答题';
     var rc = document.getElementById('rankCard');
-    if (rc) rc.classList.toggle('hidden', subject === 'eng');
+    if (rc && subject === 'eng') rc.classList.remove('hidden'); // 英语也显示自己的段位
     var tabs = document.getElementById('subjTabs');
     if (tabs && tabs.children) {
       for (var i = 0; i < tabs.children.length; i++) {
@@ -3796,8 +4105,10 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
         b.classList.toggle('active', on);
       }
     }
-    if (subject === 'eng') renderEngHome();
-    else if (typeof renderHome === 'function') renderHome();   // 数学首页
+    if (subject === 'eng') {
+      renderEngHome();
+      applyEngRank();
+    } else if (typeof renderHome === 'function') renderHome();   // 数学首页
   }
 
   // ---------- 绑定 ----------
@@ -3851,6 +4162,7 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
   });
   on('engRetry', 'click', function () {
     if (!cur) return;
+    if (cur.isMini5) { startMini5(); return; }   // 今日 5 词再练一次换一批
     startRound(cur.lv, 'start');
   });
   on('engRetryWrong', 'click', function () {
@@ -3881,6 +4193,7 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
   });
   on('engModeCancel', 'click', closeMode);
   on('engResumeBtn', 'click', function () { resumeSess(); });
+  on('engMini5Btn', 'click', startMini5);
   on('engStatsEntry', 'click', function () { renderEngStats(); });
   on('engStatsBack', 'click', function () { renderEngHome(); });
 
@@ -3899,6 +4212,7 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
   });
   on('engMcModeCancel', 'click', mcCloseMode);
   on('engMcResumeBtn', 'click', function () { mcResumeSess(); });
+  on('engMcMini5Btn', 'click', mcStartMini5);
   on('engMcOpts', 'click', function (e) {
     var btn = e.target && e.target.closest ? e.target.closest('.mc-opt') : null;
     if (!btn) return;
@@ -3914,6 +4228,7 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
   on('engMcBack', 'click', function () { mcSaveSess(); mcRenderHome(); });
   on('engMcRetry', 'click', function () {
     if (!mcur) return;
+    if (mcur.isMini5) { mcStartMini5(); return; }
     mcStartRound(mcur.lv, 'start');
   });
   on('engMcRetryWrong', 'click', function () {
@@ -3942,10 +4257,11 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
   on('engExportBtn', 'click', function () {
     try {
       var blob = new Blob([JSON.stringify({
-        version: 2, stars: est.stars, wrong: est.wrong,
-        done: est.done, history: est.history,
-        mc: { stars: est.mc.stars, wrong: est.mc.wrong,
-              done: est.mc.done, history: est.mc.history }
+        version: 3, stars: est.stars, wrong: est.wrong, done: est.done,
+        mastered: est.mastered, bonusStars: est.bonusStars, history: est.history,
+        mc: { stars: est.mc.stars, wrong: est.mc.wrong, done: est.mc.done,
+              mastered: est.mc.mastered, bonusStars: est.mc.bonusStars,
+              history: est.mc.history }
       }, null, 2)], { type: 'application/json' });
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
@@ -3971,10 +4287,17 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
         if (!d || typeof d !== 'object' || (!d.stars && !d.wrong)) throw new Error('bad');
         if (!window.confirm('导入会覆盖当前英语进度，确定吗？')) return;
         est.stars = d.stars || {}; est.wrong = d.wrong || {};
-        est.done = d.done || {}; est.history = Array.isArray(d.history) ? d.history : [];
+        est.done = d.done || {};
+        est.mastered = d.mastered && typeof d.mastered === 'object'
+          ? d.mastered : deriveMastered(d.done, d.wrong, d.history);
+        est.bonusStars = Number(d.bonusStars) || 0;
+        est.history = Array.isArray(d.history) ? d.history : [];
         var m = d.mc;
         est.mc = m && typeof m === 'object' ? {
           stars: m.stars || {}, wrong: m.wrong || {}, done: m.done || {},
+          mastered: m.mastered && typeof m.mastered === 'object'
+            ? m.mastered : deriveMastered(m.done, m.wrong, m.history),
+          bonusStars: Number(m.bonusStars) || 0,
           history: Array.isArray(m.history) ? m.history : []
         } : blankMc();                       // 旧版备份没有选择题字段，补空即可
         try { localStorage.removeItem(E_SESS); } catch (er) {}
@@ -3997,11 +4320,12 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
       renderEngHome: renderEngHome, startRound: startRound, submit: submit, finishRound: finishRound,
       renderWrong: renderWrong, openMode: openMode, handleMode: handleMode,
       resumeSess: resumeSess, loadSess: loadSess, pickKeys: pickKeys,
+      startMini5: startMini5, applyEngRank: applyEngRank,
       renderEngStats: renderEngStats,
       mcRenderHome: mcRenderHome, mcStartRound: mcStartRound, mcAnswer: mcAnswer,
       mcFinishRound: mcFinishRound, mcRenderWrong: mcRenderWrong,
       mcOpenMode: mcOpenMode, mcHandleMode: mcHandleMode, mcResumeSess: mcResumeSess,
-      mcLoadSess: mcLoadSess, mcPickKeys: mcPickKeys,
+      mcLoadSess: mcLoadSess, mcPickKeys: mcPickKeys, mcStartMini5: mcStartMini5,
       norm: norm, isRight: isRight, hintOf: hintOf,
       state: est, words: ENG_WORDS, levels: ENG_LEVELS, round: ROUND,
       mcItems: ENG_MC_ITEMS, mcLevels: ENG_MC_LEVELS,
