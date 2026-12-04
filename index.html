@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-0GmwuPEc7Up5JAZHmXGidF0eB569ZNNZ2nDW4eGk7Ms='; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-hwUXHAUd2IISkp/cLsjNoQIQ38tHJXggQm2JYB5N1yU='; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#185FA5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1469,7 +1469,7 @@ var QUESTIONS = [
   { id:780, uid:'1b6fb903f2ca', tag:'应用题', q:'商店10月售出三种吉祥物共1200个，宸宸占1:3；琮琮比莲莲的2倍少100个。求宸宸销量及琮琮、莲莲各多少个。', answer:'宸宸400个；琮琮500个，莲莲300个', accepts:['宸宸400个；琮琮500个，莲莲300个','400，500，300','宸宸400个，琮琮500个，莲莲300个'], solution:'【答案】宸宸400个；琮琮500个，莲莲300个。\n【解析】宸宸=1200÷3=400；其余共800。设莲莲x，则琮琮2x−100，x+2x−100=800，x=300，琮琮500。' },
   { id:781, uid:'a1a57018e71c', tag:'经济问题', q:'印宣传册：甲店设计费6元、每册4元；乙店设计费12元、每册3.5元。印多少册两店费用相等？乙店打折后花201元印60册，打几折？', answer:'12册；九折', accepts:['12册；九折','12，九折','12册，九折'], solution:'【答案】12册；九折。\n【解析】设印x册：6+4x=12+3.5x，0.5x=6，x=12；乙店折后每册(201−12)÷60=3.15元，3.15÷3.5=0.9，即九折。' },
   { id:782, uid:'22231c4bcb8f', tag:'经济问题', q:'①②两班共104人，①班超过40不足50人。购票1~50张13元、51~100张11元、100张以上9元，分别购票共1230元。两班单价和各多少人？', answer:'①班13元、②班11元；①班43人，②班61人', accepts:['①班13元、②班11元；①班43人，②班61人','13元，11元；43人，61人','43，61'], solution:'【答案】①班13元、②班11元；①班43人，②班61人。\n【解析】①班人数在41~49，单价13元；②班55~63人，单价11元。13x+11(104−x)=1230，2x=86，x=43，②班61人。' },
-  { id:783, uid:'fcbd5bfbd0d2', tag:'几何角度', q:'等边三角形ABC纸片，沿EG翻折△AEG得△A′EG，沿EF翻折△BEF得△B′EF。若M与N重合求∠GEF；若N在M右侧且∠MEN=20°求∠GEF。', answer:'90°；100°', accepts:['90°，100°','90°；100°'], solution:'【答案】90°；100°。\n【解析】由翻折得∠AEG=∠GEA′、∠BEF=∠FEB′，四个角加起来等于180°，故2∠GEF=180°，∠GEF=90°；当∠MEN=20°时，2∠GEF=180°+20°，∠GEF=100°。', img:'bq2_q27_fold' },
+  { id:783, uid:'fcbd5bfbd0d2', tag:'几何角度', q:'等边三角形ABC纸片，沿EG翻折△AEG得△A′EG，沿EF翻折△BEF得△B′EF。若M与N重合求∠GEF；若N在M右侧且∠MEN=20°求∠GEF。', answer:'90°；100°', accepts:['90°，100°','90°；100°'], solution:'【答案】90°；100°。\n【解析】由翻折得∠AEG=∠GEA′、∠BEF=∠FEB′，四个角加起来等于180°，故2∠GEF=180°，∠GEF=90°；当∠MEN=20°时，2∠GEF=180°+20°，∠GEF=100°。', img:'bq2_q27_draw' },
   { id:784, uid:'e7627d26ebc6', tag:'方案选择', q:'自行车店购进30个头盔和若干手套。方案一与方案二报价如题图。(1)买100副手套选方案一花多少元？(2)买a副(a>15)两方案各多少元？如何选更省钱？', answer:'5400元；2700+27a与2550+30a；a=50相同，a>50选方案一，a<50选方案二', accepts:['5400元；2700+27a与2550+30a；a=50相同，a>50选方案一，a<50选方案二','5400','5400元'], solution:'【答案】5400元；2700+27a与2550+30a；a=50相同，a>50选方案一，a<50选方案二。\n【解析】(1)(30×100+100×30)×0.9=5400元。(2)方案一=(30×100+30a)×0.9=2700+27a；方案二=30×100+(a−15)×30=2550+30a。令相等得a=50，据此分三种情况选择。', img:'bq2_q28_q28' },
   { id:785, uid:'4c606a12af82', tag:'行程问题', q:'叔叔原计划按40千米/时开车回家，行到一半发现之前速度只有30千米/时，后一半路程速度要达到多少才能准时到家？', answer:'60千米/时', accepts:['60','60千米/时'], solution:'【答案】60千米/时。\n【解析】设全程2份：计划用时=2/40=1/20；前半已用=1/30，剩余时间=1/20−1/30=1/60，后半速度=1÷(1/60)=60千米/时。' },
   { id:786, uid:'1974afd6034f', tag:'浓度问题', q:'一杯盐水第一次加水后浓度15%，第二次加同样多的水后浓度12%，第三次再加同样多的水，浓度变为多少？', answer:'10%', accepts:['10%','10'], solution:'【答案】10%。\n【解析】盐量不变。设盐为1份，第一次盐水=1÷15%=20/3，第二次=1÷12%=25/3，每次加水5/3；第三次盐水=10，浓度=1÷10=10%。' },
@@ -2029,14 +2029,14 @@ var IMAGES = {
   'bq2_q9_q9_fig':'images/bq2_q9_q9_fig.jpg',
   'bq10_f8_f8_fig':'images/bq10_f8_f8_fig.jpg',
   'bq10_f4_f4_fig':'images/bq10_f4_f4_fig.jpg',
-  'bq2_q27_fold':'images/bq2_q27_fold.jpg',
   'bq3_fig4_count':'images/bq3_fig4_count.jpg',
   'bq3_fig7_sector':'images/bq3_fig7_sector.jpg',
   'bq4_fig22_shadow':'images/bq4_fig22_shadow.jpg',
   's2_q19_tri':'images/s2_q19_tri.jpg',
   'z17_q10_sq':'images/z17_q10_sq.jpg',
   'z17_q3_efn':'images/z17_q3_efn.jpg',
-  'bq2_q11_wide':'images/bq2_q11_wide.jpg'
+  'bq2_q11_wide':'images/bq2_q11_wide.jpg',
+  'bq2_q27_draw':'images/bq2_q27_draw.jpg'
 
 };
 
