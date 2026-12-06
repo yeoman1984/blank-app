@@ -1,5 +1,5 @@
 // 数学闯关 Service Worker：页面 network-first（保证拿到新版），静态资源 cache-first（离线可用）
-var CACHE = 'mathqa-v1.0.18-2';
+var CACHE = 'mathqa-v1.0.18-3';
 var CORE = ['./', './index.html', './manifest.json', './icons/icon-192.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
