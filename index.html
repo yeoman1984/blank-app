@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-+8kmG6g0lokctgF1yspH8vWJ380W9axWqijzNsWxXKU='; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-T8lfSrl1Qy+IkvX4Lh06YTW/1R+NYPobQRNO8I9ENPk='; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#185FA5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -425,7 +425,7 @@
     <button class="btn" id="statsEntry" style="margin-top:8px"><svg class="ico"><use href="#i-chart"/></svg>练习统计</button>
     <div class="footer">进度保存在本机 · 可导出备份</div>
     <div style="font-size:11px;color:var(--muted);line-height:1.6;text-align:center;margin:2px 4px 0;padding:8px 10px;background:var(--primary-soft);border-radius:8px">
-      说明：约 298 道题的答案是 AI 自主推算的（讲义 / 无答案卷的题目），解析处会标注「AI 自主解答」；其余题目答案来自原答案卷核对。如发现答案有误，欢迎反馈纠正。
+      说明：当前共 366 道题的答案是 AI 自主推算的（讲义 / 无答案卷的题目），解析处会标注「AI 自主解答」；其余题目答案来自原答案卷核对。如发现答案有误，欢迎反馈纠正。
     </div>
     <button class="btn" id="exportBtn" style="margin-top:12px"><svg class="ico"><use href="#i-download"/></svg>导出练习进度</button>
     <input type="file" id="importFile" accept="application/json,.json" style="display:none">
@@ -2155,7 +2155,7 @@ var RANKS = [
 var STORE_KEY = 'math_qa_v1';
 var SESSION_KEY = 'math_qa_session_v1';
 // 版本信息：每次发新版时同步改这里即可，首页会自动显示。
-var APP_VERSION = 'v1.0.21';
+var APP_VERSION = 'v1.0.23';
 var APP_UPDATED = '2026-12-08';
 // 题目按 id 建一次索引：首页、统计、错题本都直接查表，不再反复全表扫描。
 var Q_BY_ID = {};
