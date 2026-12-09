@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-UIMx2qFV/6VE38z9AdZEmb/Wey3CE/0dYzZ8WUUpJ3k='; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-vIG24tNR5RzQn20SQ3ygQ2n8hv5mkphNBE3vlSTCJ1k='; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#185FA5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -216,10 +216,12 @@
   /* 随时完成练习 + 未完成确认弹窗 */
   .btn-finish {
     display: block; width: 100%; margin: 0 0 12px; font-family: inherit;
-    font-size: 13px; font-weight: 600; padding: 9px; border: 1px dashed var(--border);
-    border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer;
+    font-size: 14px; font-weight: 700; padding: 12px 14px; min-height: 44px;
+    border: 1px solid var(--primary);
+    border-radius: 10px; background: var(--primary-soft); color: var(--primary);
+    cursor: pointer; box-shadow: 0 2px 8px rgba(24, 95, 165, .12);
   }
-  .btn-finish:active { background: var(--primary-soft); color: var(--primary); }
+  .btn-finish:active { background: var(--primary); color: #fff; opacity: .92; }
   .modal-overlay {
     position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 10000;
     background: rgba(20,24,28,.45); display: flex; align-items: center;
@@ -459,7 +461,7 @@
       <select class="quiz-jump" id="quizJump" aria-label="选择要跳转的题号"></select>
       <button class="btn-nav" id="nextNavBtn" type="button">下一题<svg class="ico"><use href="#i-arrow-right"/></svg></button>
     </div>
-    <button class="btn-finish" id="finishBtn" type="button"><svg class="ico"><use href="#i-check"/></svg>完成练习（随时可交卷）</button>
+    <button class="btn-finish" id="finishBtn" type="button"><svg class="ico"><use href="#i-check"/></svg>完成练习 · 随时交卷</button>
     <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
     <div class="card">
       <div class="tag" id="quizTag">知识点</div>
@@ -2227,7 +2229,7 @@ function ensureDynamicRanks() {
 }
 ensureDynamicRanks();
 // 版本信息：每次发新版时同步改这里即可，首页会自动显示。
-var APP_VERSION = 'v1.0.27';
+var APP_VERSION = 'v1.0.28';
 var APP_UPDATED = '2026-12-09';
 // 题目按 id 建一次索引：首页、统计、错题本都直接查表，不再反复全表扫描。
 var Q_BY_ID = {};
