@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-T8lfSrl1Qy+IkvX4Lh06YTW/1R+NYPobQRNO8I9ENPk='; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-UIMx2qFV/6VE38z9AdZEmb/Wey3CE/0dYzZ8WUUpJ3k='; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#185FA5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -49,6 +49,20 @@
   .rank-progress { height: 7px; background: rgba(0,0,0,.09); border-radius: 4px; overflow: hidden; margin-top: 6px; }
   .rank-progress-fill { height: 100%; width: 0; border-radius: 4px; background: var(--rank-color, #5F5E5A); transition: width .35s; }
   .rank-total { font-size: 11px; color: var(--muted); text-align: right; margin-top: 4px; }
+  .rank-card { cursor: pointer; }
+  .rank-card:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .rank-more { color: var(--rank-color, var(--primary)); font-weight: 600; margin-left: 4px; white-space: nowrap; }
+  #rankModalBody { max-height: 60vh; }
+  .rank-modal-head { font-size: 13px; font-weight: 600; margin-bottom: 10px; color: var(--rank-color, var(--primary)); }
+  .rank-row { display: flex; align-items: center; gap: 9px; padding: 7px 9px; border-radius: 8px; margin-bottom: 5px; border: 1px solid transparent; background: var(--card); }
+  .rank-row.cur { border-color: var(--rank-color); background: var(--rank-bg); }
+  .rank-row.done { opacity: .8; }
+  .rank-row.future { opacity: .55; }
+  .rank-dot { width: 26px; height: 26px; border-radius: 8px; flex: none; background: var(--rank-color); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+  .rank-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .rank-row-name { font-size: 13px; font-weight: 600; }
+  .rank-row-sub { font-size: 11px; color: var(--muted); }
+  .rank-row-state { font-size: 11px; color: var(--rank-color); white-space: nowrap; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
   .card-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
   .card-sub { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
@@ -395,11 +409,11 @@
     <button class="subj-tab active" data-subj="math" type="button">数学</button>
     <button class="subj-tab" data-subj="eng" type="button">英语默写</button>
   </div>
-  <div class="rank-card" id="rankCard">
+  <div class="rank-card" id="rankCard" role="button" tabindex="0" aria-label="查看全部段位">
     <div class="rank-left">
       <div class="rank-icon" id="rankIcon">★</div>
       <div>
-        <div class="rank-caption">当前段位</div>
+        <div class="rank-caption">当前段位 <span class="rank-more">查看全部 ›</span></div>
         <div class="rank" id="rank">黑铁</div>
       </div>
     </div>
@@ -463,11 +477,12 @@
   <div id="pageResult" class="hidden">
     <div class="card">
       <div class="result-big" id="resultStars">0</div>
-      <div class="result-label">本轮答对（下方提示新得段位星）</div>
+      <div class="result-label">本轮答对 · 固定 5 星按比例显示（下方提示新得段位星）</div>
       <div class="stat-row">
         <div><div class="stat-num" id="resultCorrect">0</div><div class="stat-label">答对</div></div>
         <div><div class="stat-num" id="resultWrong">0</div><div class="stat-label">答错</div></div>
-        <div><div class="stat-num" id="resultTotal">10</div><div class="stat-label">总题数</div></div>
+        <div><div class="stat-num" id="resultTotal">0</div><div class="stat-label">已答</div></div>
+        <div><div class="stat-num" id="resultSkipped">0</div><div class="stat-label">未答</div></div>
       </div>
       <div id="resultTip" style="font-size:14px;text-align:center;color:var(--muted);margin-bottom:20px"></div>
       <button class="btn btn-main" id="retryBtn"><svg class="ico"><use href="#i-rotate-ccw"/></svg>再练一次</button>
@@ -556,11 +571,12 @@
 <div id="pageEngResult" class="hidden">
   <div class="card">
     <div class="result-big" id="engResultStars">0</div>
-    <div class="result-label" id="engResultLabel">本轮默对（下方提示新得段位星）</div>
+    <div class="result-label" id="engResultLabel">本轮默对 · 固定 5 星按比例显示（下方提示新得段位星）</div>
     <div class="stat-row">
       <div><div class="stat-num" id="engResultCorrect">0</div><div class="stat-label">默对</div></div>
       <div><div class="stat-num" id="engResultWrong">0</div><div class="stat-label">默错</div></div>
-      <div><div class="stat-num" id="engResultTotal">10</div><div class="stat-label">总词数</div></div>
+      <div><div class="stat-num" id="engResultTotal">0</div><div class="stat-label">已答</div></div>
+      <div><div class="stat-num" id="engResultSkipped">0</div><div class="stat-label">未答</div></div>
     </div>
     <div id="engResultTip" style="font-size:14px;text-align:center;color:var(--muted);margin-bottom:20px"></div>
     <button class="btn btn-main" id="engRetry"><svg class="ico"><use href="#i-rotate-ccw"/></svg>再练一轮</button>
@@ -614,11 +630,12 @@
 <div id="pageEngMcResult" class="hidden">
   <div class="card">
     <div class="result-big" id="engMcResultStars">0</div>
-    <div class="result-label" id="engMcResultLabel">本轮答对（下方提示新得段位星）</div>
+    <div class="result-label" id="engMcResultLabel">本轮答对 · 固定 5 星按比例显示（下方提示新得段位星）</div>
     <div class="stat-row">
       <div><div class="stat-num" id="engMcResultCorrect">0</div><div class="stat-label">答对</div></div>
       <div><div class="stat-num" id="engMcResultWrong">0</div><div class="stat-label">答错</div></div>
-      <div><div class="stat-num" id="engMcResultTotal">10</div><div class="stat-label">总题数</div></div>
+      <div><div class="stat-num" id="engMcResultTotal">0</div><div class="stat-label">已答</div></div>
+      <div><div class="stat-num" id="engMcResultSkipped">0</div><div class="stat-label">未答</div></div>
     </div>
     <div id="engMcResultTip" style="font-size:14px;text-align:center;color:var(--muted);margin-bottom:20px"></div>
     <button class="btn btn-main" id="engMcRetry"><svg class="ico"><use href="#i-rotate-ccw"/></svg>再练一轮</button>
@@ -693,6 +710,17 @@
     <div class="mode-list" id="modeList"></div>
     <div class="modal-actions">
       <button class="btn" id="modeCancel" type="button">再想想</button>
+    </div>
+  </div>
+</div>
+
+<!-- 段位一览弹窗 -->
+<div id="rankOverlay" class="modal-overlay hidden">
+  <div class="modal-card">
+    <div class="modal-title" id="rankModalTitle">段位一览</div>
+    <div class="modal-body" id="rankModalBody"></div>
+    <div class="modal-actions">
+      <button class="btn btn-main" id="rankClose" type="button">知道了</button>
     </div>
   </div>
 </div>
@@ -2139,7 +2167,7 @@ var CATEGORY_IDS = {
   11:[61,117],
   12:[59,68,76,77,90,91,101,112,161,162,165,166,178,179,182,183,184,194,198,204,209,210,233,234,237,241,251,256,274,286,287,288,289,290,291,292,293,294,295,316,317,318,319,320,321,322,323,324,325,326,327,328,329,330,331,332,333,334,335,336,337,338,346,442,448,552,553,554,555,655,755,756,758,762,766,767,768,774,786,804,836,853,894,901,904,905,909,910,914,923,928,935,943,960,968,1010]
 };
-var RANKS = [
+var BASE_RANKS = [
   { min:0,   name:'黑铁',     color:'#5F5E5A', bg:'#EDEBE6' },
   { min:12,  name:'倔强青铜', color:'#888780', bg:'#F1EFE8' },
   { min:28,  name:'秩序白银', color:'#5F5E5A', bg:'#F1EFE8' },
@@ -2152,11 +2180,55 @@ var RANKS = [
   { min:270, name:'神话',     color:'#993556', bg:'#FBEAF0' },
   { min:320, name:'源能战魂', color:'#D85A30', bg:'#FAECE7' }
 ];
+var RANKS = BASE_RANKS.slice();       // 兼容旧引用，内容同步数学段位
+var MATH_RANKS = BASE_RANKS.slice();  // 数学：按数学题库总量计算
+var ENG_RANKS = BASE_RANKS.slice();   // 英语：按英语词库+选择题总量计算
 var STORE_KEY = 'math_qa_v1';
 var SESSION_KEY = 'math_qa_session_v1';
+// 段位动态扩展：段位名称共用，数学/英语按各自题库总量 98% 分别计算；保留旧阈值，不让老用户掉段。
+var RANK_EXTRA_NAMES = ['星河战神', '无尽星域', '传说星皇', '神话主宰', '全知源能',
+                        '宇宙核心', '星轨统御', '次元王者', '永恒源能', '终极神话'];
+var RANK_EXTRA_COLORS = ['#D85A30', '#993556', '#BA7517', '#534AB7', '#0F6E56',
+                         '#185FA5', '#BA7517', '#993556', '#D85A30', '#5F5E5A'];
+var RANK_EXTRA_BGS = ['#FAECE7', '#FBEAF0', '#FAEEDA', '#EEEDFE', '#E1F5EE',
+                      '#E6F1FB', '#FAEEDA', '#FBEAF0', '#FAECE7', '#EDEBE6'];
+function buildRankList(totalCount) {
+  var target = Math.max(0, Math.round((totalCount || 0) * 0.98 / 10) * 10);
+  var list = BASE_RANKS.filter(function (r) { return r.min <= target; }).map(function (r) {
+    return { min: r.min, name: r.name, color: r.color, bg: r.bg };
+  });
+  if (!list.length) list = [{ min: 0, name: BASE_RANKS[0].name, color: BASE_RANKS[0].color, bg: BASE_RANKS[0].bg }];
+  var lastMin = list[list.length - 1].min;
+  var gap = target - lastMin;
+  if (gap >= 60) {
+    var steps = Math.min(5, Math.max(1, Math.floor(gap / 120)));
+    var startIndex = Math.max(0, list.length - BASE_RANKS.length);
+    var prev = lastMin;
+    for (var i = 1; i <= steps; i++) {
+      var min = Math.round((lastMin + gap * i / steps) / 10) * 10;
+      if (min <= prev) min = prev + 10;
+      var k = (startIndex + i - 1) % RANK_EXTRA_NAMES.length;
+      list.push({ min: min, name: RANK_EXTRA_NAMES[k], color: RANK_EXTRA_COLORS[k % RANK_EXTRA_COLORS.length], bg: RANK_EXTRA_BGS[k % RANK_EXTRA_BGS.length] });
+      prev = min;
+    }
+  }
+  return list;
+}
+function ensureDynamicRanks() {
+  MATH_RANKS = buildRankList(typeof QUESTIONS !== 'undefined' ? QUESTIONS.length : 0);
+  var engTotal = 0;
+  if (typeof window !== 'undefined' && window.ENG) {
+    engTotal = (window.ENG.words ? window.ENG.words.length : 0) +
+               (window.ENG.mcItems ? window.ENG.mcItems.length : 0);
+  }
+  ENG_RANKS = buildRankList(engTotal);
+  RANKS.length = 0;
+  MATH_RANKS.forEach(function (r) { RANKS.push(r); });
+}
+ensureDynamicRanks();
 // 版本信息：每次发新版时同步改这里即可，首页会自动显示。
-var APP_VERSION = 'v1.0.23';
-var APP_UPDATED = '2026-12-08';
+var APP_VERSION = 'v1.0.27';
+var APP_UPDATED = '2026-12-09';
 // 题目按 id 建一次索引：首页、统计、错题本都直接查表，不再反复全表扫描。
 var Q_BY_ID = {};
 QUESTIONS.forEach(function (q) { Q_BY_ID[q.id] = q; });
@@ -2307,8 +2379,9 @@ function setHistoryBadge(elId, passed, done) {
   el.textContent = text;
 }
 function rankInfo() {
-  var n = totalStars(), r = RANKS[0];
-  RANKS.forEach(function (x) { if (n >= x.min) r = x; });
+  ensureDynamicRanks();
+  var n = totalStars(), r = MATH_RANKS[0];
+  MATH_RANKS.forEach(function (x) { if (n >= x.min) r = x; });
   return r;
 }
 function applyRank() {
@@ -2322,7 +2395,7 @@ function applyRank() {
     ? '<svg class="ico" style="width:1.3em;height:1.3em;margin:0"><use href="#i-star"/></svg>'
     : '<svg class="ico" style="width:1.3em;height:1.3em;margin:0"><use href="#i-trophy"/></svg>';
   var next = null;
-  RANKS.forEach(function (x) { if (x.min > r.min && !next) next = x; });
+  MATH_RANKS.forEach(function (x) { if (x.min > r.min && !next) next = x; });
   var hint = document.getElementById('rankNext');
   var fill = document.getElementById('rankProgressFill');
   if (next) {
@@ -2606,9 +2679,13 @@ function requestFinish() {
     var a = current.answers[k];
     if (a && a.answered && a.ok === true) okN++;
   });
+  var noLine = '未答题号：第 ' + undone.join('、') + ' 题。';
+  if (undone.length > 10) {
+    noLine = '未答题号（最多列 10 个，共 ' + undone.length + ' 题）：第 ' + undone.slice(0, 10).join('、') + ' 等。';
+  }
   document.getElementById('finishUndone').textContent =
     '本轮共 ' + current.ids.length + ' 题：已答 ' + doneN + ' 题（答对 ' + okN + '、答错 ' + (doneN - okN) + '），未答 ' + undone.length + ' 题。\n' +
-    '未答题号：第 ' + undone.join('、') + ' 题。\n\n确定要现在完成练习吗？';
+    noLine + '\n\n确定要现在完成练习吗？';
   document.getElementById('finishOverlay').classList.remove('hidden');
 }
 // 今日 5 题：短回合入口。优先从「当前错题」和「本机没做过的题」里抽，
@@ -3063,12 +3140,19 @@ function finishQuiz() {
     if (current.answers[k] && current.answers[k].answered) doneN++;
   });
   var wrongN = Math.max(0, doneN - current.correct); // 只算真正答错的，没做的不算「答错」
-  document.getElementById('resultStars').textContent = '★'.repeat(current.correct) + '☆'.repeat(current.ids.length - current.correct);
+  var skipped = current.ids.length - doneN;
+  // 结果页固定 5 颗星：只按本轮已作答的题计算，未答题不画空心星，避免分类题多时手机端出现长串
+  var filled = doneN ? Math.round(current.correct / doneN * 5) : 0;
+  if (current.correct > 0 && filled === 0) filled = 1;
+  if (current.correct >= doneN && doneN > 0) filled = 5;
+  document.getElementById('resultStars').textContent = '★'.repeat(filled) + '☆'.repeat(5 - filled);
   document.getElementById('resultCorrect').textContent = current.correct;
   document.getElementById('resultWrong').textContent = wrongN;
-  document.getElementById('resultTotal').textContent = current.ids.length;
-  var skipped = current.ids.length - doneN;
-  var tip = current.correct === current.ids.length ? '全对！这一关稳了。' : '错题已收进错题本，过几天再来练一次。';
+  document.getElementById('resultTotal').textContent = doneN;
+  document.getElementById('resultSkipped').textContent = skipped;
+  var tip = doneN > 0 && current.correct === doneN
+    ? (skipped > 0 ? '已答的全对，剩下的下次继续。' : '全对！这一关稳了。')
+    : '错题已收进错题本，过几天再来练一次。';
   // 段位星按题去重：明确告诉孩子本轮新增几颗，做对过的题不再加。
   if (star > 0) {
     tip += ' 本轮新得 ' + star + ' 颗段位星（首次做对的题，任何入口都算）。';
@@ -3688,19 +3772,25 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
     try { localStorage.removeItem(E_SESS); } catch (e) {}
 
     var rs = document.getElementById('engResultStars');
-    if (rs) rs.textContent = new Array(cur.correct + 1).join('★') + new Array(cur.keys.length - cur.correct + 1).join('☆');
+    var filled = answered ? Math.round(cur.correct / answered * 5) : 0;
+    if (cur.correct > 0 && filled === 0) filled = 1;
+    if (cur.correct >= answered && answered > 0) filled = 5;
+    if (rs) rs.textContent = '★'.repeat(filled) + '☆'.repeat(5 - filled);
     var rlabel = document.getElementById('engResultLabel');
-    if (rlabel) rlabel.textContent = '本轮默对（下方提示新得段位星）';
+    if (rlabel) rlabel.textContent = '本轮默对 · 固定 5 星按比例显示（下方提示新得段位星）';
     var rc = document.getElementById('engResultCorrect');
     if (rc) rc.textContent = cur.correct;
     var rw = document.getElementById('engResultWrong');
     if (rw) rw.textContent = Math.max(0, answered - cur.correct);
     var rt = document.getElementById('engResultTotal');
-    if (rt) rt.textContent = cur.keys.length;
+    if (rt) rt.textContent = answered;
+    var rsk = document.getElementById('engResultSkipped');
+    if (rsk) rsk.textContent = cur.keys.length - answered;
     var tip = document.getElementById('engResultTip');
     if (tip) {
       var skipped = cur.keys.length - answered;
-      var txt = cur.correct === cur.keys.length ? '全对！这一关的词都记住了。'
+      var txt = answered > 0 && cur.correct === answered
+        ? (skipped > 0 ? '已答的全对，剩下的下次继续。' : '全对！这一关的词都记住了。')
         : '默错的词已收进错词本，明天再练一次就稳了。';
       if (star > 0) txt += ' 本轮新得 ' + star + ' 颗段位星（首次默对的词，任何入口都算）。';
       else if (cur.correct > 0) txt += ' 本轮没有新段位星：这些词之前都默对过，不重复加星。';
@@ -3984,20 +4074,25 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
     try { localStorage.removeItem(MC_SESS); } catch (e) {}
 
     var rs = document.getElementById('engMcResultStars');
-    if (rs) rs.textContent = new Array(mcur.correct + 1).join('★') +
-      new Array(mcur.keys.length - mcur.correct + 1).join('☆');
+    var filled = answered ? Math.round(mcur.correct / answered * 5) : 0;
+    if (mcur.correct > 0 && filled === 0) filled = 1;
+    if (mcur.correct >= answered && answered > 0) filled = 5;
+    if (rs) rs.textContent = '★'.repeat(filled) + '☆'.repeat(5 - filled);
     var rlabel = document.getElementById('engMcResultLabel');
-    if (rlabel) rlabel.textContent = '本轮答对（下方提示新得段位星）';
+    if (rlabel) rlabel.textContent = '本轮答对 · 固定 5 星按比例显示（下方提示新得段位星）';
     var rc = document.getElementById('engMcResultCorrect');
     if (rc) rc.textContent = mcur.correct;
     var rw = document.getElementById('engMcResultWrong');
     if (rw) rw.textContent = Math.max(0, answered - mcur.correct);
     var rt = document.getElementById('engMcResultTotal');
-    if (rt) rt.textContent = mcur.keys.length;
+    if (rt) rt.textContent = answered;
+    var rsk = document.getElementById('engMcResultSkipped');
+    if (rsk) rsk.textContent = mcur.keys.length - answered;
     var tip = document.getElementById('engMcResultTip');
     if (tip) {
       var skipped = mcur.keys.length - answered;
-      var txt = mcur.correct === mcur.keys.length ? '全对！这些规律都记住了。'
+      var txt = answered > 0 && mcur.correct === answered
+        ? (skipped > 0 ? '已答的全对，剩下的下次继续。' : '全对！这些规律都记住了。')
         : '答错的题已收进错题本，回看解析再练一次。';
       if (star > 0) txt += ' 本轮新得 ' + star + ' 颗段位星（首次答对的题，任何入口都算）。';
       else if (mcur.correct > 0) txt += ' 本轮没有新段位星：这些题之前都答对过，不重复加星。';
@@ -4248,7 +4343,8 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
   // ---------- 英语段位 ----------
   // 复用数学那张段位卡，数字只取英语：段位星 = 首次默对的词 + 首次答对的题（全局按词/题去重）。
   function applyEngRank() {
-    var list = (typeof RANKS !== 'undefined' && Array.isArray(RANKS)) ? RANKS : [
+    ensureDynamicRanks();
+    var list = (typeof ENG_RANKS !== 'undefined' && Array.isArray(ENG_RANKS) && ENG_RANKS.length) ? ENG_RANKS : [
       { min:0, name:'黑铁', color:'#5F5E5A', bg:'#EDEBE6' },
       { min:100, name:'永恒钻石', color:'#185FA5', bg:'#E6F1FB' }
     ];
@@ -4533,6 +4629,65 @@ var ENG_MC_ITEMS = [{"k": "mc001", "lv": 1, "q": "ea 在 heat（热量）里读�
   }
 })();
 // ==ENG_JS_END==
+
+// 段位一览：复用顶部段位卡，按当前科目显示对应段位列表
+(function () {
+  function rankSnapshot() {
+    ensureDynamicRanks();
+    var tab = document.querySelector('.subj-tab.active');
+    var isEng = !!tab && tab.getAttribute('data-subj') === 'eng';
+    var list = isEng ? ENG_RANKS : MATH_RANKS;
+    var totalEl = document.getElementById('rankTotal');
+    var m = /累计\s*(\d+)/.exec(totalEl ? totalEl.textContent : '');
+    var n = m ? parseInt(m[1], 10) : 0;
+    var curRank = list[0];
+    list.forEach(function (r) { if (n >= r.min) curRank = r; });
+    var next = null;
+    list.forEach(function (r) { if (r.min > n && !next) next = r; });
+    return { isEng: isEng, n: n, list: list, curRank: curRank, next: next };
+  }
+  function openRankModal() {
+    ensureDynamicRanks();
+    var s = rankSnapshot();
+    var title = document.getElementById('rankModalTitle');
+    var body = document.getElementById('rankModalBody');
+    var overlay = document.getElementById('rankOverlay');
+    if (!title || !body || !overlay) return;
+    title.textContent = '段位一览 · ' + (s.isEng ? '英语' : '数学');
+    var head = '当前：' + s.curRank.name + ' · 累计 ' + s.n + ' 星';
+    if (s.next) head += ' · 再得 ' + (s.next.min - s.n) + ' 星升到「' + s.next.name + '」';
+    else head += ' · 已达最高段位';
+    var rows = s.list.map(function (r, i) {
+      var reached = s.n >= r.min;
+      var isCur = r === s.curRank;
+      var state = isCur ? '当前' : (reached ? '已达成' : '还需 ' + (r.min - s.n) + ' 星');
+      var cls = isCur ? 'cur' : (reached ? 'done' : 'future');
+      return '<div class="rank-row ' + cls + '" style="--rank-color:' + r.color + ';--rank-bg:' + r.bg + '">' +
+        '<span class="rank-dot">' + (i + 1) + '</span>' +
+        '<span class="rank-row-main"><span class="rank-row-name">' + r.name + '</span>' +
+        '<span class="rank-row-sub">' + r.min + ' 星解锁</span></span>' +
+        '<span class="rank-row-state">' + state + '</span></div>';
+    }).join('');
+    body.innerHTML = '<div class="rank-modal-head">' + head + '</div>' + rows;
+    overlay.classList.remove('hidden');
+  }
+  function closeRankModal() {
+    var overlay = document.getElementById('rankOverlay');
+    if (overlay) overlay.classList.add('hidden');
+  }
+  var card = document.getElementById('rankCard');
+  if (card) {
+    card.addEventListener('click', openRankModal);
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRankModal(); }
+    });
+  }
+  var closeBtn = document.getElementById('rankClose');
+  if (closeBtn) closeBtn.addEventListener('click', closeRankModal);
+  var overlay = document.getElementById('rankOverlay');
+  if (overlay) overlay.addEventListener('click', function (e) { if (e.target === overlay) closeRankModal(); });
+  window.openRankModal = openRankModal;
+})();
 
 if (!restoreSession()) renderHome();
 // 题库与首屏都渲染完毕后，移除加载提示
